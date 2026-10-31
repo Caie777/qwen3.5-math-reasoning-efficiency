@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "dtype": "float32",
+  "device": "cpu",
+  "threads": 4,
+  "decoding": "greedy, enable_thinking=False",
+  "method": "1 warmup (8 token cap); 1 run per case; end-to-end includes tokenize/decode, excludes model loading",
+  "load_seconds": 4.587828112999887,
+  "load_memory": {
+    "rss_before_bytes": 231211008,
+    "rss_after_bytes": 667906048,
+    "sampled_peak_rss_bytes": 717344768,
+    "process_lifetime_peak_rss_bytes": 3678367744,
+    "system_available_before_bytes": 7390146560,
+    "sampling_interval_seconds": 0.05
+  },
+  "tokens_per_second_definition": "generated tokens / end-to-end latency; includes prefill, not decode-only",
+  "model_variant": "Qwen3.5-0.8B LoRA merged",
+  "warmup": {
+    "prompt_tokens": 18,
+    "generated_tokens": 2,
+    "latency_seconds": 2.987765564000256,
+    "tokens_per_second": 0.6693965631367149
+  },
+  "cases": [
+    {
+      "case": "A_short_prompt_short_output",
+      "max_new_tokens": 32,
+      "prompt_tokens": 24,
+      "generated_tokens": 16,
+      "latency_seconds": 2.205268122999769,
+      "tokens_per_second": 7.255353593120286,
+      "memory": {
+        "rss_before_bytes": 3677319168,
+        "rss_after_bytes": 3677319168,
+        "sampled_peak_rss_bytes": 3677319168,
+        "process_lifetime_peak_rss_bytes": 3677319168,
+        "system_available_before_bytes": 6979948544,
+        "sampling_interval_seconds": 0.05
+      }
+    },
+    {
+      "case": "B_long_prompt_short_output",
+      "max_new_tokens": 32,
+      "prompt_tokens": 280,
+      "generated_tokens": 32,
+      "latency_seconds": 5.894671329999255,
+      "tokens_per_second": 5.428631760543644,
+      "memory": {
+        "rss_before_bytes": 3677319168,
+        "rss_after_bytes": 3678236672,
+        "sampled_peak_rss_bytes": 3678236672,
+        "process_lifetime_peak_rss_bytes": 3678236672,
+        "system_available_before_bytes": 6980890624,
+        "sampling_interval_seconds": 0.05
+      }
+    },
+    {
+      "case": "C_short_prompt_long_output",
+      "max_new_tokens": 96,
+      "prompt_tokens": 29,
+      "generated_tokens": 78,
+      "latency_seconds": 9.00619822399949,
+      "tokens_per_second": 8.660702114255887,
+      "memory": {
+        "rss_before_bytes": 3678236672,
+        "rss_after_bytes": 3678367744,
+        "sampled_peak_rss_bytes": 3678367744,
+        "process_lifetime_peak_rss_bytes": 3678367744,
+        "system_available_before_bytes": 6980616192,
+        "sampling_interval_seconds": 0.05
+      }
+    }
+  ],
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "transformers_benchmark.json"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "status": "completed",
+  "ttft": null,
+  "tpot": null,
+  "memory_note": "sampled sum RSS of server process tree; shared pages can be counted more than once",
+  "rate_note": "total output tokens / group wall time, including HTTP and prefill; not decode-only",
+  "model_variant": "Qwen3.5-0.8B LoRA merged",
+  "vllm_version": "0.32.0+cpu",
+  "dtype": "bfloat16",
+  "device": "cpu",
+  "measured_server_settings": {
+    "threads": 4,
+    "binding": "0-3 (historical exposed logical CPU IDs)",
+    "max_model_len": 512,
+    "max_num_seqs": 2,
+    "kv_cache_bytes": 268435456,
+    "prefix_caching": false
+  },
+  "method": "Historical non-streaming MVP check; one warmup; exactly 2 measured requests/case; 8 generated tokens/request. Not the optimization-study baseline. Legacy default-count wording is replaced by observed counts.",
+  "warmup": {
+    "success": true,
+    "http_status": 200,
+    "prompt_tokens": 18,
+    "output_tokens": 2,
+    "latency_seconds": 2.07079800000065
+  },
+  "cases": [
+    {
+      "case": "short_c1",
+      "concurrency": 1,
+      "wall_seconds": 3.3181313820005016,
+      "successful_requests": 2,
+      "mean_latency_seconds": 1.6587297175001368,
+      "requests_per_second": 0.602748887777373,
+      "total_output_tokens": 16,
+      "output_tokens_per_second": 4.821991102218984,
+      "rss_before_bytes": 4884381696,
+      "rss_after_bytes": 4884381696,
+      "sampled_peak_tree_rss_bytes": 4884381696,
+      "request_count": 2,
+      "prompt_tokens": [
+        24,
+        24
+      ],
+      "output_tokens": [
+        8,
+        8
+      ],
+      "all_http_200": true
+    },
+    {
+      "case": "short_c2",
+      "concurrency": 2,
+      "wall_seconds": 3.0343974530005653,
+      "successful_requests": 2,
+      "mean_latency_seconds": 3.001093607000257,
+      "requests_per_second": 0.6591094380277372,
+      "total_output_tokens": 16,
+      "output_tokens_per_second": 5.272875504221898,
+      "rss_before_bytes": 4884381696,
+      "rss_after_bytes": 4884381696,
+      "sampled_peak_tree_rss_bytes": 4884381696,
+      "request_count": 2,
+      "prompt_tokens": [
+        24,
+        24
+      ],
+      "output_tokens": [
+        8,
+        8
+      ],
+      "all_http_200": true
+    },
+    {
+      "case": "long_c1",
+      "concurrency": 1,
+      "wall_seconds": 5.5480390889988485,
+      "successful_requests": 2,
+      "mean_latency_seconds": 2.773777848499776,
+      "requests_per_second": 0.3604877269098158,
+      "total_output_tokens": 16,
+      "output_tokens_per_second": 2.8839018152785263,
+      "rss_before_bytes": 4884381696,
+      "rss_after_bytes": 4889231360,
+      "sampled_peak_tree_rss_bytes": 4889231360,
+      "request_count": 2,
+      "prompt_tokens": [
+        61,
+        61
+      ],
+      "output_tokens": [
+        8,
+        8
+      ],
+      "all_http_200": true
+    }
+  ],
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "vllm_benchmark.json"
+  ]
+}

@@ -1,0 +1,1325 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "model": {
+    "id": "Qwen/Qwen3.5-0.8B",
+    "variant": "LoRA merged",
+    "dtype": "bfloat16",
+    "device": "cpu"
+  },
+  "environment": {
+    "cpu": "Intel Core i5-12500H",
+    "os": "WSL2 Ubuntu 24.04",
+    "visible_logical_cpus": 16,
+    "exposed_core_groups": 8,
+    "wsl_memory_limit_gib": 7.62,
+    "vllm_version": "0.32.0+cpu",
+    "topology_limit": "Exposed WSL CORE/SMT groups do not establish host physical P/E-core identity; MAXMHZ unavailable."
+  },
+  "common_safety_bounds": {
+    "max_model_len": 1536,
+    "max_num_seqs": 4,
+    "kv_cache_memory_bytes": 536870912,
+    "enforce_eager": true,
+    "chunked_prefill": true
+  },
+  "standard_workload": {
+    "requests_per_case": 20,
+    "input_tokens": 128,
+    "output_tokens": 32,
+    "concurrencies": [
+      1,
+      4
+    ],
+    "warmup_requests_excluded": 2,
+    "prefix_caching": false
+  },
+  "seeds": {
+    "prompt_and_server": 3407,
+    "official_benchmark": 0
+  },
+  "workload_sha256": {
+    "standard": "7fe285131496c26fac819220039ec1dec84f1757c97fbd0a4ed5acf9c72bf636",
+    "prefix": "684c45003d822f77dae29c1f4c3105f0df68e85b862c47d644381dc20f48e7b1"
+  },
+  "baseline": {
+    "config": "A0: unset binding / platform auto; batching default 2048; RAM guards in study_plan.json",
+    "primary_repetition": "A0r",
+    "definition": "Official streaming metrics, 20 timed requests/case, 2 warmups excluded; E2E excludes client semaphore wait. ITL pools stream chunk gaps, not guaranteed one chunk per token.",
+    "replication_variation_not_optimization": {
+      "c1": {
+        "mean_latency_reduction_percent": 23.49842400746396,
+        "mean_ttft_reduction_percent": 18.395984986783496,
+        "output_throughput_increase_percent": 30.713391716918448
+      },
+      "c4": {
+        "mean_latency_reduction_percent": 13.256612399931345,
+        "mean_ttft_reduction_percent": 14.930066013229847,
+        "output_throughput_increase_percent": 15.296050460834776
+      }
+    },
+    "cases": {
+      "c1": {
+        "label": "A0r_c1",
+        "request_count": 20,
+        "concurrency": 1,
+        "total_duration_seconds": 119.24774716699903,
+        "request_throughput": 0.16771805317203392,
+        "output_tokens_per_second": 5.3669777015050855,
+        "metrics": {
+          "ttft_ms": {
+            "mean": 3758.7321869497828,
+            "std": 307.85285974329304,
+            "p50": 3647.719791999407,
+            "p90": 4142.784600000233,
+            "p95": 4236.491588098397
+          },
+          "tpot_ms": {
+            "mean": 71.052704317733,
+            "std": 15.465904179981395,
+            "p50": 66.51279070965462,
+            "p90": 83.40163650649512,
+            "p95": 85.8211751273801
+          },
+          "itl_ms": {
+            "mean": 71.05270431773299,
+            "std": 30.63685271670188,
+            "p50": 65.93494799926702,
+            "p90": 83.77538889908465,
+            "p95": 91.26081400063411
+          },
+          "e2el_ms": {
+            "mean": 5961.366020799505,
+            "std": 703.2358375492619,
+            "p50": 5665.093681498547,
+            "p90": 6563.822443601749,
+            "p95": 7321.299862699744
+          }
+        },
+        "input_token_lengths": {
+          "minimum": 128,
+          "maximum": 128
+        },
+        "output_token_lengths": {
+          "minimum": 32,
+          "maximum": 32
+        },
+        "resources": {
+          "elapsed_including_client_init_warmup_seconds": 140.16296489799788,
+          "peak_tree_rss_bytes": 5064699904,
+          "mean_cpu_percent_one_logical_cpu_100": 659.1755537365901,
+          "sampling_interval_seconds": 0.1,
+          "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+          "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+        }
+      },
+      "c4": {
+        "label": "A0r_c4",
+        "request_count": 20,
+        "concurrency": 4,
+        "total_duration_seconds": 98.21372518000135,
+        "request_throughput": 0.20363752584829636,
+        "output_tokens_per_second": 6.516400827145484,
+        "metrics": {
+          "ttft_ms": {
+            "mean": 11581.029385350485,
+            "std": 4406.767544574508,
+            "p50": 13782.568571999946,
+            "p90": 14968.358033599725,
+            "p95": 14969.189324452418
+          },
+          "tpot_ms": {
+            "mean": 259.7993423241801,
+            "std": 144.98113546748763,
+            "p50": 175.64571788704686,
+            "p90": 483.7735688806495,
+            "p95": 532.8477061531593
+          },
+          "itl_ms": {
+            "mean": 259.7993423241801,
+            "std": 906.1310904058739,
+            "p50": 165.13594199932413,
+            "p90": 195.20662609902504,
+            "p95": 208.77393765040324
+          },
+          "e2el_ms": {
+            "mean": 19634.80899740007,
+            "std": 1022.5743423630804,
+            "p50": 19127.146185999663,
+            "p90": 21241.503418200227,
+            "p95": 21244.371438199778
+          }
+        },
+        "input_token_lengths": {
+          "minimum": 128,
+          "maximum": 128
+        },
+        "output_token_lengths": {
+          "minimum": 32,
+          "maximum": 32
+        },
+        "resources": {
+          "elapsed_including_client_init_warmup_seconds": 118.22927890200299,
+          "peak_tree_rss_bytes": 5104078848,
+          "mean_cpu_percent_one_logical_cpu_100": 631.4933212261617,
+          "sampling_interval_seconds": 0.1,
+          "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+          "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+        }
+      }
+    },
+    "earlier_repetition": {
+      "c1": {
+        "label": "A0_c1",
+        "request_count": 20,
+        "concurrency": 1,
+        "total_duration_seconds": 155.87277486799996,
+        "request_throughput": 0.12830977068918478,
+        "output_tokens_per_second": 4.105912662053913,
+        "metrics": {
+          "ttft_ms": {
+            "mean": 4606.062809950004,
+            "std": 438.44572892464475,
+            "p50": 4462.201432000029,
+            "p90": 5217.234542500011,
+            "p95": 5390.5840793000325
+          },
+          "tpot_ms": {
+            "mean": 102.78748312741884,
+            "std": 17.710914013214783,
+            "p50": 97.64060554838608,
+            "p90": 124.74472951935459,
+            "p95": 128.28097461774178
+          },
+          "itl_ms": {
+            "mean": 102.78748312741882,
+            "std": 55.06955921246096,
+            "p50": 93.97969949998242,
+            "p90": 119.24830639998163,
+            "p95": 140.11941570000195
+          },
+          "e2el_ms": {
+            "mean": 7792.4747868999875,
+            "std": 791.7794298272456,
+            "p50": 7528.138131999981,
+            "p90": 9126.211102800005,
+            "p95": 9174.343678099991
+          }
+        },
+        "input_token_lengths": {
+          "minimum": 128,
+          "maximum": 128
+        },
+        "output_token_lengths": {
+          "minimum": 32,
+          "maximum": 32
+        },
+        "resources": {
+          "elapsed_including_client_init_warmup_seconds": 193.05609180500005,
+          "peak_tree_rss_bytes": 4893216768,
+          "mean_cpu_percent_one_logical_cpu_100": 642.8235381733023,
+          "sampling_interval_seconds": 0.1,
+          "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+          "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+        }
+      },
+      "c4": {
+        "label": "A0_c4",
+        "request_count": 20,
+        "concurrency": 4,
+        "total_duration_seconds": 113.23654614299994,
+        "request_throughput": 0.17662142374726925,
+        "output_tokens_per_second": 5.651885559912616,
+        "metrics": {
+          "ttft_ms": {
+            "mean": 13613.539875500004,
+            "std": 5415.507378401654,
+            "p50": 15432.108295499973,
+            "p90": 19729.574795100027,
+            "p95": 19730.463034299937
+          },
+          "tpot_ms": {
+            "mean": 291.0313249387094,
+            "std": 169.5739100057597,
+            "p50": 195.80355293548322,
+            "p90": 562.4113030903228,
+            "p95": 604.6437977499988
+          },
+          "itl_ms": {
+            "mean": 291.03132493870936,
+            "std": 1077.752101069519,
+            "p50": 187.05047900004956,
+            "p90": 210.31597699995928,
+            "p95": 245.54974960000206
+          },
+          "e2el_ms": {
+            "mean": 22635.510948599993,
+            "std": 1951.0808170626492,
+            "p50": 21645.42100250003,
+            "p90": 26295.141233399987,
+            "p95": 26295.259896349984
+          }
+        },
+        "input_token_lengths": {
+          "minimum": 128,
+          "maximum": 128
+        },
+        "output_token_lengths": {
+          "minimum": 32,
+          "maximum": 32
+        },
+        "resources": {
+          "elapsed_including_client_init_warmup_seconds": 137.35391022200008,
+          "peak_tree_rss_bytes": 4931530752,
+          "mean_cpu_percent_one_logical_cpu_100": 642.4207352916458,
+          "sampling_interval_seconds": 0.1,
+          "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+          "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+        }
+      }
+    }
+  },
+  "thread_binding": {
+    "best_latency_c1": "A2",
+    "best_throughput_c4": "A1",
+    "scheduler_binding_selected": "A1",
+    "selection_rule": "max C4 throughput among arms whose C1 latency is no worse than baseline; otherwise lowest C1 latency",
+    "causal_limit": "official binding changes worker OpenMP team size as well as affinity; each candidate/concurrency has one timed20 batch, A0 has a separately reported repetition; no significance claim",
+    "configs": {
+      "A0": {
+        "binding": null,
+        "observed_worker_threads": 7,
+        "cases": {
+          "c1": {
+            "label": "A0r_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 119.24774716699903,
+            "request_throughput": 0.16771805317203392,
+            "output_tokens_per_second": 5.3669777015050855,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3758.7321869497828,
+                "std": 307.85285974329304,
+                "p50": 3647.719791999407,
+                "p90": 4142.784600000233,
+                "p95": 4236.491588098397
+              },
+              "tpot_ms": {
+                "mean": 71.052704317733,
+                "std": 15.465904179981395,
+                "p50": 66.51279070965462,
+                "p90": 83.40163650649512,
+                "p95": 85.8211751273801
+              },
+              "itl_ms": {
+                "mean": 71.05270431773299,
+                "std": 30.63685271670188,
+                "p50": 65.93494799926702,
+                "p90": 83.77538889908465,
+                "p95": 91.26081400063411
+              },
+              "e2el_ms": {
+                "mean": 5961.366020799505,
+                "std": 703.2358375492619,
+                "p50": 5665.093681498547,
+                "p90": 6563.822443601749,
+                "p95": 7321.299862699744
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 140.16296489799788,
+              "peak_tree_rss_bytes": 5064699904,
+              "mean_cpu_percent_one_logical_cpu_100": 659.1755537365901,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "A0r_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 98.21372518000135,
+            "request_throughput": 0.20363752584829636,
+            "output_tokens_per_second": 6.516400827145484,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 11581.029385350485,
+                "std": 4406.767544574508,
+                "p50": 13782.568571999946,
+                "p90": 14968.358033599725,
+                "p95": 14969.189324452418
+              },
+              "tpot_ms": {
+                "mean": 259.7993423241801,
+                "std": 144.98113546748763,
+                "p50": 175.64571788704686,
+                "p90": 483.7735688806495,
+                "p95": 532.8477061531593
+              },
+              "itl_ms": {
+                "mean": 259.7993423241801,
+                "std": 906.1310904058739,
+                "p50": 165.13594199932413,
+                "p90": 195.20662609902504,
+                "p95": 208.77393765040324
+              },
+              "e2el_ms": {
+                "mean": 19634.80899740007,
+                "std": 1022.5743423630804,
+                "p50": 19127.146185999663,
+                "p90": 21241.503418200227,
+                "p95": 21244.371438199778
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 118.22927890200299,
+              "peak_tree_rss_bytes": 5104078848,
+              "mean_cpu_percent_one_logical_cpu_100": 631.4933212261617,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "vs_A0": {
+          "c1": {
+            "mean_latency_reduction_percent": 0.0,
+            "mean_ttft_reduction_percent": 0.0,
+            "output_throughput_increase_percent": 0.0
+          },
+          "c4": {
+            "mean_latency_reduction_percent": 0.0,
+            "mean_ttft_reduction_percent": 0.0,
+            "output_throughput_increase_percent": 0.0
+          }
+        }
+      },
+      "A1": {
+        "binding": "0,2,4,6,8,10,12,14",
+        "observed_worker_threads": 8,
+        "cases": {
+          "c1": {
+            "label": "A1_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 118.51904392199867,
+            "request_throughput": 0.16874925191906429,
+            "output_tokens_per_second": 5.399976061410057,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3653.2701021498724,
+                "std": 177.37324259583974,
+                "p50": 3630.0804674992833,
+                "p90": 3847.2779395011457,
+                "p95": 3918.427459951818
+              },
+              "tpot_ms": {
+                "mean": 73.27630097096252,
+                "std": 15.632944402420794,
+                "p50": 68.467934790357,
+                "p90": 78.84757816454731,
+                "p95": 106.15376386298111
+              },
+              "itl_ms": {
+                "mean": 73.27630097096252,
+                "std": 42.75506827199295,
+                "p50": 67.75967750036216,
+                "p90": 83.56301990024805,
+                "p95": 99.1699000986045
+              },
+              "e2el_ms": {
+                "mean": 5924.835432249711,
+                "std": 545.0813719411326,
+                "p50": 5755.454780499349,
+                "p90": 6323.199251601183,
+                "p95": 7407.568131401604
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 147.124447891998,
+              "peak_tree_rss_bytes": 4882522112,
+              "mean_cpu_percent_one_logical_cpu_100": 727.9279653006255,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "A1_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 87.65466437700161,
+            "request_throughput": 0.22816812022666874,
+            "output_tokens_per_second": 7.3013798472534,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 10531.983125700572,
+                "std": 4037.4958024257658,
+                "p50": 12809.132106500329,
+                "p90": 13055.807754300622,
+                "p95": 13055.952470849661
+              },
+              "tpot_ms": {
+                "mean": 225.55407086773837,
+                "std": 129.8798127326273,
+                "p50": 151.56472017740947,
+                "p90": 451.7607097322217,
+                "p95": 452.1661018661278
+              },
+              "itl_ms": {
+                "mean": 225.5540708677384,
+                "std": 829.4827241931396,
+                "p50": 149.93608399890945,
+                "p90": 159.87117479926383,
+                "p95": 170.00727230260964
+              },
+              "e2el_ms": {
+                "mean": 17524.159322600462,
+                "std": 128.3076380236307,
+                "p50": 17509.24513300015,
+                "p90": 17761.060602800353,
+                "p95": 17761.105010300525
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 105.80392976500298,
+              "peak_tree_rss_bytes": 4910149632,
+              "mean_cpu_percent_one_logical_cpu_100": 720.9751109380059,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "vs_A0": {
+          "c1": {
+            "mean_latency_reduction_percent": 0.6127888880222643,
+            "mean_ttft_reduction_percent": 2.8057887488252553,
+            "output_throughput_increase_percent": 0.6148406373240212
+          },
+          "c4": {
+            "mean_latency_reduction_percent": 10.749529955086834,
+            "mean_ttft_reduction_percent": 9.05831618886066,
+            "output_throughput_increase_percent": 12.046205273897748
+          }
+        }
+      },
+      "A2": {
+        "binding": "0,2,4,6,8,10",
+        "observed_worker_threads": 6,
+        "cases": {
+          "c1": {
+            "label": "A2_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 115.5019487919999,
+            "request_throughput": 0.17315725153708642,
+            "output_tokens_per_second": 5.541032049186765,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3741.1370210502355,
+                "std": 59.73342999673114,
+                "p50": 3735.323355998844,
+                "p90": 3790.8453447005745,
+                "p95": 3853.894316100741
+              },
+              "tpot_ms": {
+                "mean": 65.58521969999997,
+                "std": 1.4711246724917937,
+                "p50": 65.41707387095225,
+                "p90": 67.61322130962893,
+                "p95": 67.78445045815569
+              },
+              "itl_ms": {
+                "mean": 65.58521969999998,
+                "std": 4.282228726269079,
+                "p50": 64.86486900030286,
+                "p90": 71.30653200038068,
+                "p95": 74.20489129908674
+              },
+              "e2el_ms": {
+                "mean": 5774.2788317502345,
+                "std": 86.00988674546907,
+                "p50": 5751.394449502186,
+                "p90": 5910.57845770265,
+                "p95": 5947.428673698778
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 141.37750744599907,
+              "peak_tree_rss_bytes": 5040353280,
+              "mean_cpu_percent_one_logical_cpu_100": 555.6258659462101,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "A2_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 94.76193159300237,
+            "request_throughput": 0.21105521662326357,
+            "output_tokens_per_second": 6.753766931944434,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 11310.6062775998,
+                "std": 4331.94324027805,
+                "p50": 13701.175588999831,
+                "p90": 14127.923729300164,
+                "p95": 14128.261050349829
+              },
+              "tpot_ms": {
+                "mean": 246.29114893870732,
+                "std": 139.31945979379924,
+                "p50": 166.95467833872704,
+                "p90": 488.10220986450724,
+                "p95": 488.8767156903052
+              },
+              "itl_ms": {
+                "mean": 246.29114893870732,
+                "std": 889.4788565665186,
+                "p50": 166.01508849998936,
+                "p90": 175.41634310073277,
+                "p95": 181.02563404918328
+              },
+              "e2el_ms": {
+                "mean": 18945.631894699727,
+                "std": 183.6868004800454,
+                "p50": 18906.657764000556,
+                "p90": 19279.735556699598,
+                "p95": 19280.172842348657
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 112.6995379780019,
+              "peak_tree_rss_bytes": 5013262336,
+              "mean_cpu_percent_one_logical_cpu_100": 554.3146060828915,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "vs_A0": {
+          "c1": {
+            "mean_latency_reduction_percent": 3.1383274973641018,
+            "mean_ttft_reduction_percent": 0.46811438071159284,
+            "output_throughput_increase_percent": 3.243060757134675
+          },
+          "c4": {
+            "mean_latency_reduction_percent": 3.5099760980185635,
+            "mean_ttft_reduction_percent": 2.335052427142259,
+            "output_throughput_increase_percent": 3.642595216214306
+          }
+        }
+      }
+    }
+  },
+  "scheduler_tuning": {
+    "max_num_seqs": 4,
+    "best_latency_c1": "B1",
+    "best_throughput_c4": "B0",
+    "note": "B0 reuses identical selected-binding default-token measurements, not a new independent replication. Prefix caching OFF in every standard arm.",
+    "configs": {
+      "B0": {
+        "binding": "A1",
+        "max_num_batched_tokens": 2048,
+        "vs_B0": {
+          "c1": {
+            "mean_latency_reduction_percent": 0.0,
+            "mean_ttft_reduction_percent": 0.0,
+            "output_throughput_increase_percent": 0.0
+          },
+          "c4": {
+            "mean_latency_reduction_percent": 0.0,
+            "mean_ttft_reduction_percent": 0.0,
+            "output_throughput_increase_percent": 0.0
+          }
+        },
+        "cases": {
+          "c1": {
+            "label": "A1_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 118.51904392199867,
+            "request_throughput": 0.16874925191906429,
+            "output_tokens_per_second": 5.399976061410057,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3653.2701021498724,
+                "std": 177.37324259583974,
+                "p50": 3630.0804674992833,
+                "p90": 3847.2779395011457,
+                "p95": 3918.427459951818
+              },
+              "tpot_ms": {
+                "mean": 73.27630097096252,
+                "std": 15.632944402420794,
+                "p50": 68.467934790357,
+                "p90": 78.84757816454731,
+                "p95": 106.15376386298111
+              },
+              "itl_ms": {
+                "mean": 73.27630097096252,
+                "std": 42.75506827199295,
+                "p50": 67.75967750036216,
+                "p90": 83.56301990024805,
+                "p95": 99.1699000986045
+              },
+              "e2el_ms": {
+                "mean": 5924.835432249711,
+                "std": 545.0813719411326,
+                "p50": 5755.454780499349,
+                "p90": 6323.199251601183,
+                "p95": 7407.568131401604
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 147.124447891998,
+              "peak_tree_rss_bytes": 4882522112,
+              "mean_cpu_percent_one_logical_cpu_100": 727.9279653006255,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "A1_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 87.65466437700161,
+            "request_throughput": 0.22816812022666874,
+            "output_tokens_per_second": 7.3013798472534,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 10531.983125700572,
+                "std": 4037.4958024257658,
+                "p50": 12809.132106500329,
+                "p90": 13055.807754300622,
+                "p95": 13055.952470849661
+              },
+              "tpot_ms": {
+                "mean": 225.55407086773837,
+                "std": 129.8798127326273,
+                "p50": 151.56472017740947,
+                "p90": 451.7607097322217,
+                "p95": 452.1661018661278
+              },
+              "itl_ms": {
+                "mean": 225.5540708677384,
+                "std": 829.4827241931396,
+                "p50": 149.93608399890945,
+                "p90": 159.87117479926383,
+                "p95": 170.00727230260964
+              },
+              "e2el_ms": {
+                "mean": 17524.159322600462,
+                "std": 128.3076380236307,
+                "p50": 17509.24513300015,
+                "p90": 17761.060602800353,
+                "p95": 17761.105010300525
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 105.80392976500298,
+              "peak_tree_rss_bytes": 4910149632,
+              "mean_cpu_percent_one_logical_cpu_100": 720.9751109380059,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "reused": true
+      },
+      "B1": {
+        "binding": "A1",
+        "max_num_batched_tokens": 128,
+        "vs_B0": {
+          "c1": {
+            "mean_latency_reduction_percent": 12.338559378713121,
+            "mean_ttft_reduction_percent": 8.689719972044841,
+            "output_throughput_increase_percent": 14.087793757406075
+          },
+          "c4": {
+            "mean_latency_reduction_percent": -22.07175133252386,
+            "mean_ttft_reduction_percent": 11.851615114674185,
+            "output_throughput_increase_percent": -18.18639499005733
+          }
+        },
+        "cases": {
+          "c1": {
+            "label": "B1_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 103.88407034499687,
+            "request_throughput": 0.19252229849658767,
+            "output_tokens_per_second": 6.160713551890805,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3335.811160450612,
+                "std": 104.07545859314803,
+                "p50": 3324.5720449995133,
+                "p90": 3459.0813279024587,
+                "p95": 3491.104981350145
+              },
+              "tpot_ms": {
+                "mean": 59.93499786773982,
+                "std": 2.24393933667384,
+                "p50": 59.348606548390364,
+                "p90": 62.894804606443245,
+                "p95": 63.115287875887354
+              },
+              "itl_ms": {
+                "mean": 59.9349978677398,
+                "std": 5.94521089824599,
+                "p50": 59.31603550016007,
+                "p90": 67.33479230206285,
+                "p95": 70.3903439503847
+              },
+              "e2el_ms": {
+                "mean": 5193.796094350546,
+                "std": 163.37267078050425,
+                "p50": 5185.580466999454,
+                "p90": 5374.012256302012,
+                "p95": 5433.434675101125
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 127.111155857001,
+              "peak_tree_rss_bytes": 5082517504,
+              "mean_cpu_percent_one_logical_cpu_100": 745.4263110202161,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "B1_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 107.13947193299828,
+            "request_throughput": 0.18667256464085788,
+            "output_tokens_per_second": 5.973522068507452,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 9283.773021700108,
+                "std": 3708.504413435843,
+                "p50": 9082.928207501027,
+                "p90": 12706.398021800856,
+                "p95": 16050.78179939792
+              },
+              "tpot_ms": {
+                "mean": 390.5895216032267,
+                "std": 120.30726350842274,
+                "p50": 396.6739754193235,
+                "p90": 554.9963229386894,
+                "p95": 556.0096863436082
+              },
+              "itl_ms": {
+                "mean": 390.5895216032267,
+                "std": 875.5783452096745,
+                "p50": 153.17213549860753,
+                "p90": 180.8350709008664,
+                "p95": 3385.3742480023357
+              },
+              "e2el_ms": {
+                "mean": 21392.048191400136,
+                "std": 3008.7698587163122,
+                "p50": 21498.08444250084,
+                "p90": 24728.676321600873,
+                "p95": 25668.804255148465
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 126.58739988799789,
+              "peak_tree_rss_bytes": 5096423424,
+              "mean_cpu_percent_one_logical_cpu_100": 729.4011890732764,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "reused": false
+      },
+      "B2": {
+        "binding": "A1",
+        "max_num_batched_tokens": 512,
+        "vs_B0": {
+          "c1": {
+            "mean_latency_reduction_percent": 3.8184664010921576,
+            "mean_ttft_reduction_percent": 1.6905724850391657,
+            "output_throughput_increase_percent": 3.967219216966056
+          },
+          "c4": {
+            "mean_latency_reduction_percent": -1.88051982684867,
+            "mean_ttft_reduction_percent": -2.4326337361321837,
+            "output_throughput_increase_percent": -1.8425269676897504
+          }
+        },
+        "cases": {
+          "c1": {
+            "label": "B2_c1",
+            "request_count": 20,
+            "concurrency": 1,
+            "total_duration_seconds": 113.99655084999904,
+            "request_throughput": 0.17544390466968385,
+            "output_tokens_per_second": 5.614204949429883,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 3591.5089229987643,
+                "std": 190.845138573925,
+                "p50": 3575.828618499145,
+                "p90": 3724.4425898010377,
+                "p95": 3784.6047907989487
+              },
+              "tpot_ms": {
+                "mean": 67.97060190162865,
+                "std": 7.540257589931717,
+                "p50": 65.731172774195,
+                "p90": 72.97668392904247,
+                "p95": 82.781102764608
+              },
+              "itl_ms": {
+                "mean": 67.97060190162865,
+                "std": 20.147249028861363,
+                "p50": 64.88605899903632,
+                "p90": 79.51232769919443,
+                "p95": 83.85276070257532
+              },
+              "e2el_ms": {
+                "mean": 5698.597581949252,
+                "std": 403.97724050546987,
+                "p50": 5644.116225999824,
+                "p90": 5917.34782760177,
+                "p95": 6350.818976501796
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 139.26017811999918,
+              "peak_tree_rss_bytes": 5043576832,
+              "mean_cpu_percent_one_logical_cpu_100": 749.417395618082,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          },
+          "c4": {
+            "label": "B2_c4",
+            "request_count": 20,
+            "concurrency": 4,
+            "total_duration_seconds": 89.30004172799818,
+            "request_throughput": 0.22396406107982159,
+            "output_tokens_per_second": 7.166849954554291,
+            "metrics": {
+              "ttft_ms": {
+                "mean": 10788.187700300114,
+                "std": 4150.4616112790545,
+                "p50": 12866.26198599879,
+                "p90": 13850.355418098843,
+                "p95": 13850.592901048913
+              },
+              "tpot_ms": {
+                "mean": 227.919900414529,
+                "std": 133.2500334754719,
+                "p50": 150.03146096774623,
+                "p90": 456.9004453774406,
+                "p95": 465.63261183387846
+              },
+              "itl_ms": {
+                "mean": 227.91990041452897,
+                "std": 850.5663187552681,
+                "p50": 150.199165000231,
+                "p90": 162.19726350209385,
+                "p95": 167.15436194754147
+              },
+              "e2el_ms": {
+                "mean": 17853.704613150512,
+                "std": 375.37810070170184,
+                "p50": 17942.91875050112,
+                "p90": 18477.993937002975,
+                "p95": 18478.31940125161
+              }
+            },
+            "input_token_lengths": {
+              "minimum": 128,
+              "maximum": 128
+            },
+            "output_token_lengths": {
+              "minimum": 32,
+              "maximum": 32
+            },
+            "resources": {
+              "elapsed_including_client_init_warmup_seconds": 109.15016611800093,
+              "peak_tree_rss_bytes": 4979286016,
+              "mean_cpu_percent_one_logical_cpu_100": 729.5637087158514,
+              "sampling_interval_seconds": 0.1,
+              "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+              "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+            }
+          }
+        },
+        "reused": false
+      }
+    },
+    "best_among_all_measured_standard_configs": {
+      "latency": {
+        "name": "B1",
+        "binding": "A1",
+        "max_num_batched_tokens": 128
+      },
+      "throughput": {
+        "name": "A1",
+        "binding": "A1",
+        "max_num_batched_tokens": 2048
+      }
+    }
+  },
+  "prefix_cache": {
+    "comparison_subsequent20_off_vs_on": {
+      "mean_latency_reduction_percent": 63.6436344918486,
+      "mean_ttft_reduction_percent": 67.79464852151828,
+      "output_throughput_increase_percent": 175.0313835931113
+    },
+    "cache_hits_observed": true,
+    "shared_prefix_tokens": 774,
+    "method": "one unrelated equal-length kernel warmup, separate cold request, then same ordered 20 prompts at C1; no official warmups or ready probes. Compare subsequent20 OFF vs ON, not one cold vs20 cached.",
+    "cache_attribution_limit": "ON subsequent20 include a slow first followup; aggregate hits=12160 (19x640), not evidence that all20 hit. First-followup/remaining19 breakdown is descriptive; per-request cache-hit trace was not collected. Main improvement retains all20, no outlier deletion.",
+    "configs": {
+      "C0_prefix_off": {
+        "first_followup_ttft_ms": 26103.822688000037,
+        "remaining19_mean_ttft_ms": 23633.36020521055,
+        "cold_counter_delta": {
+          "prefix_cache_queries_total": 0.0,
+          "prefix_cache_hits_total": 0.0,
+          "request_success_total": 1.0,
+          "token_hit_ratio": null
+        },
+        "subsequent_counter_delta": {
+          "prefix_cache_queries_total": 0.0,
+          "prefix_cache_hits_total": 0.0,
+          "request_success_total": 20.0,
+          "token_hit_ratio": null
+        },
+        "cold": {
+          "label": "C0_prefix_off_cold",
+          "request_count": 1,
+          "concurrency": 1,
+          "total_duration_seconds": 24.28850652099993,
+          "request_throughput": 0.041171736892731396,
+          "output_tokens_per_second": 0.6587477902837023,
+          "metrics": {
+            "ttft_ms": {
+              "mean": 22933.937699000013,
+              "std": 0.0,
+              "p50": 22933.937699000013,
+              "p90": 22933.937699000013,
+              "p95": 22933.937699000013
+            },
+            "tpot_ms": {
+              "mean": 90.13660499999787,
+              "std": 0.0,
+              "p50": 90.13660499999787,
+              "p90": 90.13660499999787,
+              "p95": 90.13660499999787
+            },
+            "itl_ms": {
+              "mean": 90.13660499999787,
+              "std": 6.8009922724981635,
+              "p50": 88.96184200000334,
+              "p90": 96.27193319997787,
+              "p95": 98.08858849997931
+            },
+            "e2el_ms": {
+              "mean": 24285.98677399998,
+              "std": 0.0,
+              "p50": 24285.98677399998,
+              "p90": 24285.98677399998,
+              "p95": 24285.98677399998
+            }
+          },
+          "input_token_lengths": {
+            "minimum": 797,
+            "maximum": 797
+          },
+          "output_token_lengths": {
+            "minimum": 16,
+            "maximum": 16
+          }
+        },
+        "subsequent": {
+          "label": "C0_prefix_off",
+          "request_count": 20,
+          "concurrency": 1,
+          "total_duration_seconds": 511.39684227099997,
+          "request_throughput": 0.03910857155704059,
+          "output_tokens_per_second": 0.6257371449126494,
+          "metrics": {
+            "ttft_ms": {
+              "mean": 23756.883329350025,
+              "std": 1771.795724051907,
+              "p50": 24028.738266000004,
+              "p90": 25871.132959200077,
+              "p95": 25923.12631160007
+            },
+            "tpot_ms": {
+              "mean": 120.76725689000116,
+              "std": 44.38121233277544,
+              "p50": 115.60717856666543,
+              "p90": 153.42741829333295,
+              "p95": 202.26687817333874
+            },
+            "itl_ms": {
+              "mean": 120.76725689000114,
+              "std": 98.0789449911562,
+              "p50": 99.651343000005,
+              "p90": 155.53292320000773,
+              "p95": 183.04147800007513
+            },
+            "e2el_ms": {
+              "mean": 25568.39218270004,
+              "std": 2169.3686279433537,
+              "p50": 25716.133764000006,
+              "p90": 28210.306915200068,
+              "p95": 28866.882459050157
+            }
+          },
+          "input_token_lengths": {
+            "minimum": 797,
+            "maximum": 798
+          },
+          "output_token_lengths": {
+            "minimum": 16,
+            "maximum": 16
+          },
+          "resources": {
+            "elapsed_including_client_init_warmup_seconds": 609.33111388,
+            "peak_tree_rss_bytes": 5151834112,
+            "mean_cpu_percent_one_logical_cpu_100": 595.5120159373012,
+            "sampling_interval_seconds": 0.1,
+            "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+            "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+          }
+        }
+      },
+      "C1_prefix_on": {
+        "first_followup_ttft_ms": 25832.480170000053,
+        "remaining19_mean_ttft_ms": 6694.067124263161,
+        "cold_counter_delta": {
+          "prefix_cache_queries_total": 797.0,
+          "prefix_cache_hits_total": 0.0,
+          "request_success_total": 1.0,
+          "token_hit_ratio": 0.0
+        },
+        "subsequent_counter_delta": {
+          "prefix_cache_queries_total": 15951.0,
+          "prefix_cache_hits_total": 12160.0,
+          "request_success_total": 20.0,
+          "token_hit_ratio": 0.7623346498652123
+        },
+        "cold": {
+          "label": "C1_prefix_on_cold",
+          "request_count": 1,
+          "concurrency": 1,
+          "total_duration_seconds": 28.941249696000114,
+          "request_throughput": 0.034552758104920644,
+          "output_tokens_per_second": 0.5528441296787303,
+          "metrics": {
+            "ttft_ms": {
+              "mean": 26928.37121400021,
+              "std": 0.0,
+              "p50": 26928.37121400021,
+              "p90": 26928.37121400021,
+              "p95": 26928.37121400021
+            },
+            "tpot_ms": {
+              "mean": 133.9838830666546,
+              "std": 0.0,
+              "p50": 133.9838830666546,
+              "p90": 133.9838830666546,
+              "p95": 133.9838830666546
+            },
+            "itl_ms": {
+              "mean": 133.9838830666546,
+              "std": 55.15584855108362,
+              "p50": 118.2473819999359,
+              "p90": 157.07714579998535,
+              "p95": 213.8722849999338
+            },
+            "e2el_ms": {
+              "mean": 28938.129460000026,
+              "std": 0.0,
+              "p50": 28938.129460000026,
+              "p90": 28938.129460000026,
+              "p95": 28938.129460000026
+            }
+          },
+          "input_token_lengths": {
+            "minimum": 797,
+            "maximum": 797
+          },
+          "output_token_lengths": {
+            "minimum": 16,
+            "maximum": 16
+          }
+        },
+        "subsequent": {
+          "label": "C1_prefix_on",
+          "request_count": 20,
+          "concurrency": 1,
+          "total_duration_seconds": 185.94126807999987,
+          "request_throughput": 0.10756084545683073,
+          "output_tokens_per_second": 1.7209735273092917,
+          "metrics": {
+            "ttft_ms": {
+              "mean": 7650.987776550005,
+              "std": 4236.017359794044,
+              "p50": 6765.014500500115,
+              "p90": 7779.024550199915,
+              "p95": 8809.583701400028
+            },
+            "tpot_ms": {
+              "mean": 109.65002266333539,
+              "std": 24.30393605289558,
+              "p50": 104.038132233336,
+              "p90": 140.5570969866646,
+              "p95": 162.20550929667073
+            },
+            "itl_ms": {
+              "mean": 109.65002266333538,
+              "std": 46.65903018963208,
+              "p50": 95.1159579999512,
+              "p90": 144.01778989997638,
+              "p95": 170.91048389982018
+            },
+            "e2el_ms": {
+              "mean": 9295.738116500037,
+              "std": 4293.083434269322,
+              "p50": 8248.550484500014,
+              "p90": 10012.514339499967,
+              "p95": 11109.042027049942
+            }
+          },
+          "input_token_lengths": {
+            "minimum": 797,
+            "maximum": 798
+          },
+          "output_token_lengths": {
+            "minimum": 16,
+            "maximum": 16
+          },
+          "resources": {
+            "elapsed_including_client_init_warmup_seconds": 364.75379432600016,
+            "peak_tree_rss_bytes": 6020276224,
+            "mean_cpu_percent_one_logical_cpu_100": 479.05738807428895,
+            "sampling_interval_seconds": 0.1,
+            "measurement_scope": "whole official CLI process including tokenizer init and warmup (prefix: cold+subsequent); not timed-only CPU utilization",
+            "memory_caveat": "sum RSS of API server+descendants, shared pages may double-count, samples may miss peaks"
+          }
+        }
+      }
+    }
+  },
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "baseline.json",
+    "thread_binding.json",
+    "scheduler_tuning.json",
+    "prefix_cache.json",
+    "study_plan.json",
+    "workload.json"
+  ]
+}

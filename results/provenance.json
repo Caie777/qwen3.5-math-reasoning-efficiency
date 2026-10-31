@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "model": {
+    "id": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+  },
+  "dataset": {
+    "id": "openai/gsm8k",
+    "config": "main",
+    "revision": "740312add88f781978c0658806c59bc2815b9866"
+  },
+  "training_manifest_hashes": {
+    "smoke": "d54b6d8e210a333c254090daecabb0fe4385e42ac72033fa9366f3d03f37483a",
+    "mvp": "d54b6d8e210a333c254090daecabb0fe4385e42ac72033fa9366f3d03f37483a"
+  },
+  "note": "Historical manifest digests identify the original seeded samples. Full manifests and generated-answer files are not bundled.",
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "data_model_provenance.json"
+  ]
+}

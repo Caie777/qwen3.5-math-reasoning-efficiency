@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "status": "completed",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "parameters": {
+    "base_parameters": 752393024,
+    "total_parameters": 755587904,
+    "trainable_parameters": 3194880,
+    "trainable_percentage": 0.4228336614557556,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "target_hit_counts": {
+      "gate_proj": 24,
+      "up_proj": 24,
+      "down_proj": 24,
+      "q_proj": 6,
+      "k_proj": 6,
+      "v_proj": 6,
+      "o_proj": 6
+    },
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "bias": "none"
+  },
+  "token_lengths": {
+    "samples": 256,
+    "min": 103,
+    "median": 196.5,
+    "p90": 310.5,
+    "p95": 329.0,
+    "max": 462,
+    "max_seq_length": 384,
+    "over_limit_count": 7,
+    "over_limit_ratio": 0.02734375,
+    "seed": 3407,
+    "loss_mask": "full sequence, pad labels -100",
+    "truncation": "right truncation"
+  },
+  "completed_steps": 10,
+  "train_seconds": 287.61088242000005,
+  "seconds_per_step": 28.761088242000007,
+  "total_wall_seconds": 809.9765565080002,
+  "rss_before_training_bytes": 5325131776,
+  "memory": {
+    "rss_before_bytes": 437870592,
+    "rss_after_bytes": 4916056064,
+    "sampled_peak_rss_bytes": 6816784384,
+    "process_lifetime_peak_rss_bytes": 6824517632,
+    "system_available_before_bytes": 7209988096,
+    "sampling_interval_seconds": 0.05
+  },
+  "checkpoint_bytes": 58549724,
+  "start_loss": 1.9424242973327637,
+  "final_loss": 1.054274320602417,
+  "config": {
+    "model_name_or_path": "Qwen/Qwen3.5-0.8B",
+    "run_name": "smoke",
+    "max_steps": 10,
+    "max_seq_length": 384,
+    "train_samples": 256,
+    "seed": 3407,
+    "threads": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0002,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "no_gradient_checkpointing": false
+  },
+  "training_method": {
+    "device": "cpu",
+    "dtype": "float32",
+    "batch_size": 1,
+    "packing": false,
+    "optimizer": "adamw_torch",
+    "scheduler": "constant",
+    "warmup_steps": 0,
+    "loss_mask": "full sequence, padding labels=-100",
+    "gradient_checkpointing": true
+  },
+  "trainer_metrics": {
+    "train_runtime": 293.5727,
+    "train_samples_per_second": 0.136,
+    "train_steps_per_second": 0.034,
+    "train_loss": 1.213585102558136
+  },
+  "timing_note": "train_seconds is the recorded outer timer; trainer_metrics.train_runtime is a separately reported Trainer metric. Do not substitute one for the other.",
+  "loss_note": "start_loss and final_loss are different training mini-batches, not held-out evaluation loss.",
+  "checkpoint_note": "Size describes the historical checkpoint including optimizer state; release code saves adapter/tokenizer and public Trainer state without private optimizer/RNG save methods.",
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "train_smoke_summary.json"
+  ]
+}

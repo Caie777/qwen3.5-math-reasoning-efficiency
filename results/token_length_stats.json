@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "samples": 256,
+  "min": 103,
+  "median": 196.5,
+  "p90": 310.5,
+  "p95": 329.0,
+  "max": 462,
+  "max_seq_length": 384,
+  "over_limit_count": 7,
+  "over_limit_ratio": 0.02734375,
+  "seed": 3407,
+  "loss_mask": "full sequence, pad labels -100",
+  "truncation": "right truncation",
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "token_length_stats_mvp.json"
+  ]
+}

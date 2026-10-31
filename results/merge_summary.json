@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "historical_measurement": true,
+  "measurement_rerun_for_release": false,
+  "status": "completed",
+  "independent_reload": true,
+  "merged_bytes": 3029644992,
+  "total_seconds": 39.56197628300015,
+  "memory": {
+    "rss_before_bytes": 231243776,
+    "rss_after_bytes": 5219340288,
+    "sampled_peak_rss_bytes": 5219340288,
+    "process_lifetime_peak_rss_bytes": 5219471360,
+    "system_available_before_bytes": 7374127104,
+    "sampling_interval_seconds": 0.05
+  },
+  "sample_id": 515,
+  "model_variant": "LoRA merged; Transformers float32",
+  "verification_sample": {
+    "prediction": "280",
+    "ground_truth_answer": "160",
+    "correct": false,
+    "prompt_tokens": 67,
+    "generated_tokens": 87,
+    "latency_seconds": 12.840015969999513,
+    "tokens_per_second": 6.775692507180215
+  },
+  "verification_note": "A local merged-directory reload generated successfully, but the recorded example was mathematically incorrect. No post-merge full accuracy evaluation was performed.",
+  "release_note": "Sanitized frozen aggregates; omitted raw text, transport/process metadata and local paths. Numeric measurements are unchanged.",
+  "source_artifact_names": [
+    "merge_summary.json"
+  ]
+}
