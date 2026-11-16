@@ -1,0 +1,3 @@
+# Install ONLY into .venv-mlflow, never the established .venv-tara training env.
+# PyPI stable MLflow 3.x, Python >=3.10; selected/validated with Python 3.12.
+mlflow==3.18.0

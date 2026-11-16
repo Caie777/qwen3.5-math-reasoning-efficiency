@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-16T09:29:32.223201+08:00",
+  "status": "curated_projection_of_completed_historical_runs_not_a_new_evaluation",
+  "historical_protocol_sha256": "b0a4141347c96e418620a35a0e5592fb009367c48e89f826e39a344bf7c28952",
+  "historical_manifest_sha256": "d4ec6a6ccc98a204477bf02910894ef5515d518f25d955e35d44ced6ccdccf69",
+  "public_protocol_file_sha256": "5a71bdfbe83f52897cd19ad5c07d6b5abbc06e214066c0959282fd216d6a83c9",
+  "public_manifest_note": "Curated metadata has a different byte hash; same protocol SHA and frozen row content. Never use it to relabel old verification_state headers. Contains IDs/hashes/GT scalars, not question/solution text or model predictions.",
+  "models": {
+    "A": {
+      "correct": 525,
+      "total": 1319,
+      "accuracy": 0.3980288097043215,
+      "parameters": 6389760,
+      "module_count": 96,
+      "parameter_reduction_percent": 0.0,
+      "total_generated_tokens": 178501,
+      "limit_hit": 140,
+      "possible_truncation": 140,
+      "total_generation_seconds": 18222.78512811801,
+      "process_wall_seconds": null,
+      "peak_rss_bytes": null,
+      "checkpoint_sha256": "86e1943b4e5202b173513f1560aa4fb024bea79bc69491fffae405b91a831d82",
+      "raw_content_sha256": "d79db9fc9980daf66dffc7297bd391369bba80e4afb6b6fc7b094c337621baf4",
+      "raw_file_sha256": "62b21b0dfcff98746968012c03abc736255153c20e65afd1f96640ff2de4db6b",
+      "summary_file_sha256": "6c8eacb4a0c1104f0905f7bad27e9e180a39fabc1da385b1dc4ccd84a0b0ac09",
+      "target_group": "Complete historical:24 full-attention projections +72 FFN"
+    },
+    "E": {
+      "correct": 516,
+      "total": 1319,
+      "accuracy": 0.3912054586808188,
+      "parameters": 2408448,
+      "module_count": 42,
+      "parameter_reduction_percent": 62.30769230769231,
+      "total_generated_tokens": 181178,
+      "limit_hit": 161,
+      "possible_truncation": 161,
+      "total_generation_seconds": 19995.375726957223,
+      "process_wall_seconds": 20370.43870329857,
+      "peak_rss_bytes": 5237784576,
+      "checkpoint_sha256": "bcf707be1fc915fee22f9c7ba615744a922f855a42c4b5495616a85f56720c0b",
+      "raw_content_sha256": "755bea029883730b8125d9345412e1f7f7e0611c7781010e90622a704a75f4d8",
+      "raw_file_sha256": "b46d3208aea611d0652e1cbf31c33789be689bb29a470808fb7a3db841c03826",
+      "summary_file_sha256": "ca123e4de9ba87bc7021bd11ff44d1ee98e5369245e5e428451f0b4fa80573ae",
+      "target_group": "Full-attention-BLOCK historical subset:24 attention +18 FFN, not pure attention-core-only"
+    },
+    "G": {
+      "correct": 512,
+      "total": 1319,
+      "accuracy": 0.38817285822592873,
+      "parameters": 5308416,
+      "module_count": 72,
+      "parameter_reduction_percent": 16.92307692307692,
+      "total_generated_tokens": 178499,
+      "limit_hit": 143,
+      "possible_truncation": 143,
+      "total_generation_seconds": 19256.495501078025,
+      "process_wall_seconds": 19954.746245861053,
+      "peak_rss_bytes": 5240442880,
+      "checkpoint_sha256": "805a84d26f03e8fe5f4cc40ee70072175dda23bf6f8833b9e996f17ee14a7f79",
+      "raw_content_sha256": "a6e92a06f10eea451f5a9103b9d95601577a0b8b5fb0909c1f9de8dd255adef7",
+      "raw_file_sha256": "750e0dbfd8ab2fc647d19acbe8df33fa39ecb406f4c994c06c24c23072082cfd",
+      "summary_file_sha256": "41b3a629a362c21cc85759cc3c59502172404afdb2959bb85511df41f1760c9b",
+      "target_group": "FFN-only gate/up/down in all24 blocks, subset of A"
+    }
+  },
+  "paired": {
+    "E": {
+      "A_only": 129,
+      "candidate_only": 120,
+      "both": 396,
+      "neither": 674,
+      "total": 1319,
+      "delta_correct_candidate_minus_A": -9,
+      "accuracy_difference": -0.006823351023502654,
+      "accuracy_difference_pp": -0.6823351023502654,
+      "bootstrap_95_ci": [
+        -0.030326004548900682,
+        0.016679302501895376
+      ],
+      "bootstrap_95_ci_pp": [
+        -3.0326004548900682,
+        1.6679302501895377
+      ],
+      "bootstrap_seed": 3407,
+      "bootstrap_repetitions": 50000,
+      "bootstrap_method": "paired empirical percentile; Multinomial(N=1319; candidate-only/N,A-only/N,remainder/N)",
+      "includes_zero": true,
+      "interpretation": "Exploratory paired interval; includes-zero is NOT equivalence or non-inferiority."
+    },
+    "G": {
+      "A_only": 79,
+      "candidate_only": 66,
+      "both": 446,
+      "neither": 728,
+      "total": 1319,
+      "delta_correct_candidate_minus_A": -13,
+      "accuracy_difference": -0.009855951478392721,
+      "accuracy_difference_pp": -0.9855951478392722,
+      "bootstrap_95_ci": [
+        -0.028051554207733132,
+        0.008339651250947688
+      ],
+      "bootstrap_95_ci_pp": [
+        -2.805155420773313,
+        0.8339651250947688
+      ],
+      "bootstrap_seed": 3407,
+      "bootstrap_repetitions": 50000,
+      "bootstrap_method": "paired empirical percentile; Multinomial(N=1319; candidate-only/N,A-only/N,remainder/N)",
+      "includes_zero": true,
+      "interpretation": "Exploratory paired interval; includes-zero is NOT equivalence or non-inferiority."
+    }
+  },
+  "limitations": [
+    "The 95% interval is a paired nonparametric percentile bootstrap over the 1319 fixed question pairs, not independent-sample accuracy intervals.",
+    "For each candidate, seed3407 and 50000 Multinomial(1319; candidate-only/N, A-only/N, remainder/N) draws exactly implement the empirical paired-difference bootstrap; both/neither are zero differences.",
+    "This single-seed, fixed-protocol comparison is exploratory: the historical test has already been reused and multiple models/comparisons were considered. No confirmatory significance or generalization guarantee is established.",
+    "A confidence interval containing zero does not prove equivalence, non-inferiority, or no loss. No equivalence/non-inferiority margin was preregistered; none is invented afterward.",
+    "Different target sets have different parameter counts and compute costs; savings alone do not establish that excluded modules are unimportant or one method is universally superior.",
+    "All models are LoRA. E is the full-attention-BLOCK historical subset (24 attention projections plus18 FFN), not a pure attention-core ablation. G is the72-FFN subset of A, not a new module placement.",
+    "Cap-hit/possible-truncation is the existing generated_tokens>=256 proxy, not proof of semantic truncation.",
+    "A is reused read-only. Its recorded generation time is not historical full process wall time; unavailable wall/RSS values remain unknown.",
+    "Candidate process wall/RSS comes from the named stage receipt. If a receipt covers only a resumed/reused invocation, it is not silently treated as accumulated wall cost of earlier attempts.",
+    "Physical audit hashes adapter/config files and checks recorded base/tokenizer against the frozen manifest. It does not rehash the1.7GB base tensor cache; the original native verify/preflight owns that check."
+  ]
+}

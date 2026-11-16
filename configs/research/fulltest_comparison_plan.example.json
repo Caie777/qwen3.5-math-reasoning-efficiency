@@ -1,0 +1,23 @@
+{
+  "manifest": "configs/research/gsm8k_full_protocol.json",
+  "models": {
+    "A": "outputs/REPLACE_A_EPOCH1",
+    "E": "outputs/REPLACE_E",
+    "G": "outputs/REPLACE_G"
+  },
+  "expected_parameters": {
+    "A": 6389760,
+    "E": 2408448,
+    "G": 5308416
+  },
+  "expected_module_counts": {
+    "A": 96,
+    "E": 42,
+    "G": 72
+  },
+  "target_groups": {
+    "A": "Historical complete baseline: 24 full-attention projections +72 FFN",
+    "E": "Full-attention-BLOCK historical subset:24 attention +18 FFN; NOT pure attention-core-only",
+    "G": "FFN-only gate/up/down across all24 blocks; subset of baseline, not new placement"
+  }
+}

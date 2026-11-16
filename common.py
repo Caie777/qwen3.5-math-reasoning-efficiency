@@ -9,6 +9,14 @@ import time
 
 # Keep downloads and temporary artifacts inside this project.
 ROOT = Path(__file__).resolve().parent
+BASE_MODEL_NAME = 'Qwen/Qwen3.5-0.8B'
+# Revision recorded by the frozen research protocol; local merged paths are unaffected.
+BASE_MODEL_REVISION = '2fc06364715b967f1860aea9cf38778875588b17'
+
+
+def model_revision_kwargs(model_name_or_path):
+    return {'revision': BASE_MODEL_REVISION} if model_name_or_path == BASE_MODEL_NAME else {}
+
 os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
@@ -36,7 +44,7 @@ def math_prompt(question):
 
 def load_tokenizer(model_name_or_path):
     from transformers import AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(model_name_or_path)
+    tok = AutoTokenizer.from_pretrained(model_name_or_path, **model_revision_kwargs(model_name_or_path))
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
     tok.padding_side = "right"
@@ -50,6 +58,7 @@ def load_model(model_name_or_path, adapter_path=None):
     # AutoModelForCausalLM selects the text-only implementation for hybrid models.
     model = AutoModelForCausalLM.from_pretrained(
         model_name_or_path, dtype=torch.float32, attn_implementation="sdpa",
+        **model_revision_kwargs(model_name_or_path),
     ).to("cpu")
     # The model text config uses endoftext; chat completion should stop at im_end.
     # Apply identically to base, adapter and independently reloaded merged models.
@@ -59,6 +68,8 @@ def load_model(model_name_or_path, adapter_path=None):
     model.generation_config.pad_token_id = tok.pad_token_id
     if adapter_path:
         from peft import PeftModel
+        from tara_checkpoint import restore_tara_residual
+        restore_tara_residual(model, adapter_path)
         model = PeftModel.from_pretrained(model, adapter_path)
     return model.eval(), tok
 

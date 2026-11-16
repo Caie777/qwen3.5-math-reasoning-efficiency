@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "expected_qwen_module_count": 96,
+  "definition": "Historical literal nn.Linear suffixes:24 full-attention projections+72FFN; no DeltaNet-core projections. Resolve/validate real named_modules, never all-linear."
+}

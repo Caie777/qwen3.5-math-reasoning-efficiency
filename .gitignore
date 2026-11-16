@@ -1,4 +1,7 @@
 .venv*/
+venv/
+env/
+.ssh/
 outputs/
 .cache/
 __pycache__/
@@ -16,3 +19,31 @@ checkpoints/
 .DS_Store
 .pytest_cache/
 *.egg-info/
+
+# Local MLflow metadata, artifact snapshots, action receipts and caches.
+experiment_tracking/
+mlruns/
+mlartifacts/
+*.db-wal
+*.db-shm
+
+# Private local environments, credentials, raw predictions and temporary stores.
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+*.jsonl
+.coverage
+htmlcov/
+*.tmp
+*.bak
