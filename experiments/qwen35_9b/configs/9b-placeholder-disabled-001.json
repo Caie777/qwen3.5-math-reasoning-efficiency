@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "9b-placeholder-disabled-001",
+  "family": "placeholder",
+  "status": "blocked",
+  "model_id": "qwen35-9b",
+  "quantization": {
+    "method": "NONE: the qwen35-9b route is disabled in configs/models.json (enabled=false) and guarded in code",
+    "registry_key": "ptq-rtn",
+    "bits": null,
+    "group_size": null,
+    "artifact_path_env": null,
+    "expected_bytes_approx": null,
+    "expected_bytes_basis": "Not estimated on purpose. Any byte figure for a 9B extreme-quantization deployment would be speculation about a scheme that does not exist yet.",
+    "expected_fits_7_6_gib": false,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "benchmark-protocol-v1",
+    "protocol_version": 1,
+    "tier": "smoke",
+    "config_path": "configs/benchmark/smoke.json",
+    "splits": {
+      "gsm8k": "not selected: no run is permitted"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 64,
+      "max_new_tokens_note": "Placeholder value only; no generation may occur for this route.",
+      "seed": 3407
+    },
+    "report_metrics": []
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "wsl2_memory_cap_basis": "measured locally: /proc/meminfo MemTotal",
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "irrelevant while the route is disabled",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "REFUSED: efficient_llm.quantization.registry.resolve('qwen35-9b', ...) raises UnsupportedModelError before any I/O, and efficient_llm.config.require_local_assets rejects the disabled model",
+    "evaluate_entry": "REFUSED",
+    "benchmark_entry": "REFUSED",
+    "artifacts_output_dir": "none: nothing may be written for this route",
+    "output_naming": "none"
+  },
+  "prerequisites": {
+    "requires": [
+      "an explicit operator decision to enable the route (config change reviewed in isolation, never as a side effect of another task)",
+      "a memory strategy that the 7.62 GiB cap can actually hold, demonstrated on this hardware rather than assumed",
+      "the quantization research phases in docs/QUANTIZATION_ROADMAP.md completed for 4B first"
+    ],
+    "missing": [
+      "route disabled by design: enabled=false in configs/models.json",
+      "no GGUF, no server, no memory plan, no research result for 9B"
+    ]
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": null
+  },
+  "notes": "PLACEHOLDER. This file exists so the 9B route is visible in the experiment index together with the reason it cannot run. It must not be turned into a runnable config while enabled=false."
+}

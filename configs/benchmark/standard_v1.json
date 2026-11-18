@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "protocol_version": "benchmark-protocol-v1_1",
+  "split_policy": {
+    "version": "benchmark-protocol-v1_1"
+  },
+  "inherit_from": "v1.json",
+  "name": "benchmark-standard-v1_1",
+  "tiers": {
+    "standard": {
+      "per_benchmark": 128,
+      "splits": [
+        "dev"
+      ],
+      "description": "Standard V1.1: 128 DEV rows per benchmark = 512 rows. These are DEV (selection) rows; a dev accuracy is not a test result."
+    }
+  },
+  "sources_note": [
+    "Inherits everything from v1.json.",
+    "V1.1: the standard tier reads the dev split. Use --tier full for confirmatory test numbers.",
+    "The 128 dev rows are a deterministic PREFIX of the frozen dev order and are never re-randomised."
+  ]
+}

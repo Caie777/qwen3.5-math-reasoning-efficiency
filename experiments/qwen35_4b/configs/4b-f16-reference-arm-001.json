@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "4b-f16-reference-arm-001",
+  "family": "first_real_runs",
+  "status": "blocked",
+  "model_id": "qwen35-4b",
+  "quantization": {
+    "method": "unquantized F16 GGUF reference",
+    "registry_key": "gguf-f16",
+    "bits": 16,
+    "group_size": null,
+    "artifact_path_env": "QWEN35_4B_GGUF_F16",
+    "expected_bytes_approx": 8200000000,
+    "expected_bytes_basis": "PREDICTED, NOT MEASURED: 4B params x 16 bits / 8 = 8.0e9 bytes, plus a small headroom allowance. Even the estimate alone exceeds the measured 7.62 GiB cap.",
+    "expected_fits_7_6_gib": false,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "benchmark-protocol-v1",
+    "protocol_version": 1,
+    "tier": "smoke",
+    "config_path": "configs/benchmark/smoke.json",
+    "splits": {
+      "gsm8k": "gsm8k/test first K ids only (smoke), never reported as an accuracy"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 512,
+      "max_new_tokens_note": "Identical to the quantized arms for comparability.",
+      "seed": 3407
+    },
+    "report_metrics": [
+      "completion_rate",
+      "truncation_rate",
+      "latency_seconds"
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "wsl2_memory_cap_basis": "measured locally: /proc/meminfo MemTotal",
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "declared config value, not tuned and not measured",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "python3 -m efficient_llm.cli server-command --model qwen35-4b --local-config configs/local.json",
+    "evaluate_entry": "python3 -m efficient_llm.cli evaluate",
+    "benchmark_entry": "python3 -m efficient_llm.cli benchmark",
+    "artifacts_output_dir": "outputs/lab/4b/",
+    "output_naming": "new file per run; existing outputs are refused, never overwritten"
+  },
+  "prerequisites": {
+    "requires": [
+      "an F16 GGUF larger than the WSL2 memory cap: this arm CANNOT run on this machine as configured",
+      "either a machine with >= 10 GiB available RAM, or an mmap/swap configuration that keeps weights off-heap, or an explicit decision to accept OS paging",
+      "documenting the deviation from the standard hardware profile before any numbers are published"
+    ],
+    "missing": [
+      "memory capacity: 8.2e9 B predicted weights vs 7,991,488 KiB measured MemTotal"
+    ]
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": null
+  },
+  "notes": "Kept as an explicit blocked arm so the reference-quality question stays visible. Recording it as 'impossible here' is a finding; silently omitting it and using Q8_0 as if it were the reference would overstate the fidelity of the comparison."
+}

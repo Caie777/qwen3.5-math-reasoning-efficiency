@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "4b-q4km-rebaseline-001",
+  "family": "first_real_runs",
+  "status": "planned",
+  "model_id": "qwen35-4b",
+  "quantization": {
+    "method": "llama.cpp k-quant, operator-supplied artifact",
+    "registry_key": "gguf-q4_k_m",
+    "bits": 4,
+    "group_size": 256,
+    "artifact_path_env": "QWEN35_4B_GGUF",
+    "expected_bytes_approx": 2600000000,
+    "expected_bytes_basis": "PREDICTED, NOT MEASURED: 4B params x ~4.5 nominal bits/weight for Q4_K plus a ~15% f16 headroom allowance for tokenizer/embeddings metadata. Percent-level error is likely; record the real gguf_file_bytes from the gguf inspection step.",
+    "expected_fits_7_6_gib": true,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "benchmark-protocol-v1",
+    "protocol_version": 1,
+    "tier": "standard",
+    "config_path": "configs/benchmark/standard_v1.json",
+    "splits": {
+      "gsm8k": "gsm8k/test (official, historically reused: never 'blind')",
+      "math": "math/math-500",
+      "svamp": "svamp/test",
+      "arc": "arc/arc-challenge/test"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 512,
+      "max_new_tokens_note": "Identical across arms; different tokenizers make this NOT an identical compute budget which must be stated in the report.",
+      "seed": 3407
+    },
+    "report_metrics": [
+      "gsm8k_accuracy",
+      "math_accuracy",
+      "svamp_accuracy",
+      "arc_challenge_accuracy",
+      "completion_rate",
+      "truncation_rate",
+      "latency_seconds",
+      "throughput_tokens_per_second"
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "wsl2_memory_cap_basis": "measured locally: /proc/meminfo MemTotal; cross-check the operator's .wslconfig value",
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "declared config value, not tuned and not measured; the machine exposes 16 logical CPUs / 8 cores",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "python3 -m efficient_llm.cli server-command --model qwen35-4b --local-config configs/local.json",
+    "evaluate_entry": "python3 -m efficient_llm.cli evaluate",
+    "benchmark_entry": "python3 -m efficient_llm.cli benchmark",
+    "artifacts_output_dir": "outputs/lab/4b/",
+    "output_naming": "new file per run; existing outputs are refused, never overwritten"
+  },
+  "prerequisites": {
+    "requires": [
+      "llama.cpp build supporting the Qwen3.5 GGUF architecture, with its version/commit recorded (llama-server is NOT on PATH on this machine)",
+      "operator-supplied Q4_K_M GGUF referenced by $QWEN35_4B_GGUF (no download by this repo)",
+      "GGUF fact record: sha256, gguf_file_bytes, declared general.architecture and general.file_type",
+      "generated V1 split manifests for all four datasets (not generated yet)"
+    ],
+    "missing": []
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": null
+  },
+  "notes": "Re-baseline arm at the design point. The public registry entry says 'GGUF Q4_K_M (verify actual artifact)' — that label is a declaration until the GGUF fact record proves which file was loaded. This config describes a plan; it is not evidence that the model runs on this machine."
+}

@@ -25,10 +25,10 @@ from fractions import Fraction
 from importlib import metadata as importlib_metadata
 from pathlib import Path
 
-import common
-from common import ROOT
-from eval_gsm8k import (EXTRACTION_RULE, TRUNCATION_RULE, extract_ground_truth,
-                        extract_prediction)
+import efficient_llm.core.common as common
+from efficient_llm.core.common import ROOT
+from efficient_llm.evaluation.legacy_gsm8k import (EXTRACTION_RULE, TRUNCATION_RULE,
+                                                   extract_ground_truth, extract_prediction)
 
 BASE_NAME = "Qwen/Qwen3.5-0.8B"
 LORA_ADAPTER = ROOT / "outputs/tara/formal_v1/vanilla/adapter"
@@ -642,7 +642,7 @@ def run(method, output_dir=DEFAULT_OUTPUT, manifest=None):
         return summary
 
     _configure_runtime()
-    from common import MemoryMonitor
+    from efficient_llm.core.common import MemoryMonitor
     provenance_path = root / "provenance.json"
     previous = _json(provenance_path) if provenance_path.is_file() else None
     with MemoryMonitor() as memory:

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task": "gsm8k",
+  "note": "SYNTHETIC study fixture: hand-written rows for offline wire testing. Not a sample of official GSM8K and never a benchmark accuracy.",
+  "samples": [
+    {
+      "sample_id": "gsm8k-smoke-0",
+      "question": "Tom has 3 boxes. Each box holds 8 pencils. How many pencils does he have?",
+      "answer": "3 * 8 = 24 pencils. #### 24"
+    },
+    {
+      "sample_id": "gsm8k-smoke-1",
+      "question": "A tank holds 40 litres. One half leaks away. How many litres remain?",
+      "answer": "40 / 2 = 20 litres. #### 20"
+    },
+    {
+      "sample_id": "gsm8k-smoke-2",
+      "question": "Ana buys 5 apples at 2 dollars each and pays with 20 dollars. What is her change?",
+      "answer": "5 * 2 = 10, so the change is 20 - 10 = 10 dollars. #### 10"
+    },
+    {
+      "sample_id": "gsm8k-smoke-3",
+      "question": "A recipe needs 3/4 cup of sugar. Doubling it needs how many cups?",
+      "answer": "3/4 * 2 = 3/2 cups. #### 3/2"
+    },
+    {
+      "sample_id": "gsm8k-smoke-4",
+      "question": "A train travels 60 km in 45 minutes. How many km in 90 minutes at the same speed?",
+      "answer": "60 / 45 * 90 = 120 km. #### 120"
+    },
+    {
+      "sample_id": "gsm8k-smoke-5",
+      "question": "There are 7 rows of chairs with 6 chairs each, and 4 chairs are removed. How many chairs remain?",
+      "answer": "7 * 6 = 42, minus 4 gives 38 chairs. #### 38"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import gsm8k_full_benchmark as bench
-from common import ROOT
+from efficient_llm.core.common import ROOT  # noqa: E402
 
 
 class FakeTokenizer:

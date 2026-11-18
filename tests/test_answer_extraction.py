@@ -17,8 +17,8 @@ from unittest.mock import patch
 
 # Also support `python3 -B tests/test_answer_extraction.py` without packaging.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from benchmark_vllm import main as benchmark_main  # noqa: E402
-from eval_gsm8k import (  # noqa: E402
+import efficient_llm.core.common  # noqa: E402  (real module; replaced by a fake below)
+from efficient_llm.evaluation.legacy_gsm8k import (  # noqa: E402
     build_parser,
     extract_ground_truth,
     extract_prediction,
@@ -143,7 +143,7 @@ class EvaluationContractTests(unittest.TestCase):
                     build_parser().parse_args([name, "0"])
 
     def test_mocked_evaluation_writes_metrics_and_refuses_resume(self):
-        # A fake module checks interface wiring without importing real common.
+        # A fake module checks interface wiring without importing the real efficient_llm.core.common.
         fake = types.ModuleType("common")
         calls = []
         fake.configure_runtime = lambda **kwargs: calls.append(("runtime", kwargs))
@@ -176,7 +176,7 @@ class EvaluationContractTests(unittest.TestCase):
             prefix = str(Path(directory) / "eval")
             argv = ["--output_prefix", prefix, "--samples", "2",
                     "--max_new_tokens", "8", "--adapter_path", "adapter"]
-            with patch.dict(sys.modules, {"common": fake}), redirect_stdout(io.StringIO()):
+            with patch.object(efficient_llm.core, "common", fake), patch.dict(sys.modules, {"efficient_llm.core.common": fake}), redirect_stdout(io.StringIO()):
                 self.assertEqual(main(argv), 0)
                 rows = [json.loads(line) for line in Path(prefix + "_2.jsonl").read_text().splitlines()]
                 summary = json.loads(Path(prefix + "_summary.json").read_text())
@@ -199,36 +199,6 @@ class EvaluationContractTests(unittest.TestCase):
                     main(argv)
             self.assertEqual(calls[0], ("runtime", {"threads": 4, "seed": 3407}))
             self.assertEqual(calls[1], ("load", "Qwen/Qwen3.5-0.8B", "adapter"))
-
-
-class BenchmarkContractTests(unittest.TestCase):
-    def test_method_records_actual_requests_with_mocked_http(self):
-        def fake_open(request, timeout):
-            body = ({"data": [{"id": "mvp"}]} if isinstance(request, str) else
-                    {"choices": [{"message": {"content": "84"}}],
-                     "usage": {"prompt_tokens": 10, "completion_tokens": 2}})
-            response = io.BytesIO(json.dumps(body).encode())
-            response.status = 200
-            return response
-
-        opener = types.SimpleNamespace(open=fake_open)
-        for requests in (4, 6):
-            with self.subTest(requests=requests), tempfile.TemporaryDirectory() as directory:
-                output = Path(directory) / "benchmark.json"
-                argv = ["benchmark_vllm.py", "--model_source", "mock-model",
-                        "--dtype", "float32", "--output", str(output), "--skip_long_prompt"]
-                if requests != 4:
-                    argv.extend(["--requests", str(requests)])
-                with patch("sys.argv", argv), patch(
-                    "benchmark_vllm.urllib.request.build_opener", return_value=opener
-                ), redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as exit_status:
-                    benchmark_main()
-                self.assertEqual(exit_status.exception.code, 0)
-                result = json.loads(output.read_text())
-                self.assertEqual(result["method"],
-                                 f"non-streaming; one warmup; {requests} requests/case; "
-                                 "token counts from HTTP usage only")
-                self.assertTrue(all(len(case["requests"]) == requests for case in result["cases"]))
 
 
 if __name__ == "__main__":

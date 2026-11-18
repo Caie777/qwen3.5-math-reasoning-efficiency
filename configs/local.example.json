@@ -1,0 +1,21 @@
+{
+  "models": {
+    "qwen35-0.8b": {
+      "model_path": "${QWEN35_08B_MODEL}",
+      "backend": "transformers"
+    },
+    "qwen35-4b": {
+      "model_path": "${QWEN35_4B_GGUF}",
+      "backend": "llama_cpp",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "served_model": "qwen35-4b",
+      "llama_server_path": null,
+      "threads": 4,
+      "context_length": 2048
+    },
+    "qwen35-9b": {
+      "model_path": "${QWEN35_9B_GGUF}",
+      "enabled": false
+    }
+  }
+}

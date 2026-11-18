@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 import torch
 
-from common import ROOT, write_json
-import experiment
-from experiment_continuation import inspect_parent
-from experiment_sampling import sample_train_dev
+from efficient_llm.core.common import ROOT, write_json  # noqa: E402
+import efficient_llm.training.runner as experiment  # noqa: E402
+from efficient_llm.training.continuation import inspect_parent  # noqa: E402
+from efficient_llm.training.sampling import sample_train_dev  # noqa: E402
 
 
 class Rows(list):
@@ -27,7 +27,7 @@ class TinyEpochSmoke(unittest.TestCase):
         from tokenizers.pre_tokenizers import Whitespace
         from transformers import LlamaConfig, LlamaForCausalLM, PreTrainedTokenizerFast
         from peft import LoraConfig, get_peft_model, get_peft_model_state_dict
-        from common import load_model
+        from efficient_llm.core.common import load_model  # noqa: E402
         from safetensors.torch import load_file
         namespace = ROOT / 'outputs/peft_experiments/_continuation_support_v1'
         namespace.mkdir(parents=True, exist_ok=True)
@@ -72,8 +72,8 @@ class TinyEpochSmoke(unittest.TestCase):
                 '--output-root', str(root / 'children')])
             with patch.object(experiment, 'configure_runtime', side_effect=lambda threads, seed: torch.manual_seed(seed)), \
                  patch.object(experiment, 'load_train_dataset', return_value=rows), \
-                 patch('experiment_evaluation.evaluate_samples', side_effect=AssertionError('No generation')), \
-                 patch('experiment_initialization.initialize_guided_random_lora', side_effect=AssertionError('No reinit')):
+                 patch('efficient_llm.training.evaluation_runner.evaluate_samples', side_effect=AssertionError('No generation')), \
+                 patch('efficient_llm.training.initialization.initialize_guided_random_lora', side_effect=AssertionError('No reinit')):
                 child = experiment.run(args)
             stage = json.loads((child / 'stage.json').read_text())
             budget = json.loads((child / 'training_budget.json').read_text())

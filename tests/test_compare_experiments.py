@@ -8,8 +8,8 @@ import tempfile
 import unittest
 
 import compare_experiments as comparison
-from eval_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE
-import common
+from efficient_llm.evaluation.legacy_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE  # noqa: E402
+import efficient_llm.core.common as common  # noqa: E402
 
 
 def fixture(method="hybrid", data_hash="same-dev"):

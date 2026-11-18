@@ -20,7 +20,7 @@ The public [optimization summary](<inference_optimization_summary.json>) consoli
 
 Twenty fixed synthetic prompts, exactly **128 input / 32 output tokens** per request. Prompt/server seed=3407, official CLI seed=0; no shuffle or oversampling, greedy decoding, ignore_eos, thinking disabled. Concurrency=1 and 4; C4 completed successfully without needing a C2 fallback. Two warmup requests were excluded from each timed group. Prefix caching was OFF for all binding/scheduler comparisons.
 
-Prompts were pre-rendered with the model chat template and supplied as an official ShareGPT-format input container; completion placeholders were never sent. The [benchmark wrapper](<../benchmark_inference_optimization.py>) delegates streaming timing to **official `vllm bench serve`**, not a custom SSE load generator.
+Prompts were pre-rendered with the model chat template and supplied as an official ShareGPT-format input container; completion placeholders were never sent. The benchmark wrapper (now [efficient_llm/inference/perf.py](<../efficient_llm/inference/perf.py>) after the 2026-11-18 refactor) delegates streaming timing to **official `vllm bench serve`**, not a custom SSE load generator.
 
 ### Metric definitions
 
@@ -135,7 +135,7 @@ All are candidates from the tested small set, not global or universal optima. Ru
 
 ## Code and release notes
 
-[Server launcher](<../scripts/run_vllm.sh>) · [Topology-derived arm launcher](<../scripts/run_inference_optimization.sh>) · [Official benchmark wrapper](<../benchmark_inference_optimization.py>)
+[Server launcher](<../scripts/run_vllm.sh>) · [Topology-derived arm launcher](<../scripts/run_inference_optimization.sh>) · [Official benchmark wrapper (relocated)](<../efficient_llm/inference/perf.py>)
 
 Launchers use the active CPU environment and runtime topology. The wrapper writes future prompts/commands/raw metrics under ignored `outputs/inference_optimization/`, refuses existing result files and uses SHA-256 to guard request consistency. Its `prepare` action needs an existing local merged model. Release preparation ran only offline tests/static checks, not these experiment actions.
 

@@ -8,8 +8,8 @@ import unittest
 import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 from peft import LoraConfig, get_peft_model
-from experiment_runtime import initialization_norms
-from experiment_initialization import ARTIFACT_ROOT, prepare_guided_artifact, initialize_guided_random_lora
+from efficient_llm.training.runtime import initialization_norms  # noqa: E402
+from efficient_llm.training.initialization import ARTIFACT_ROOT, prepare_guided_artifact, initialize_guided_random_lora  # noqa: E402
 
 
 class NightPreflightTests(unittest.TestCase):

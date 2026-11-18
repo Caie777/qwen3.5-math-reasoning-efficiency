@@ -47,3 +47,22 @@ secrets*.json
 htmlcov/
 *.tmp
 *.bak
+
+# Unified lab: local asset references, external runtimes and quantized models.
+configs/local*.json
+!configs/local.example.json
+*.gguf
+*.ggml
+models/
+model_assets/
+data/local/
+third_party/
+llama.cpp/
+build/
+
+# Large research assets live OUTSIDE the repository (see docs/ASSETS.md).
+# Only the frozen sample manifests are tracked; raw data and weights never are.
+data/local/
+data/manifests/**/raw/
+*.parquet
+*.jsonl.gz

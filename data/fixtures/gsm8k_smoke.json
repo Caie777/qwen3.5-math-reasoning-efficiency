@@ -1,0 +1,12 @@
+[
+  {
+    "sample_id": "synthetic-smoke-0",
+    "question": "Mira has 2 apples and gets 3 more. How many apples does Mira have?",
+    "answer": "2 + 3 = 5. #### 5"
+  },
+  {
+    "sample_id": "synthetic-smoke-1",
+    "question": "A box holds 4 pencils. There are 3 boxes. How many pencils are there?",
+    "answer": "4 * 3 = 12. #### 12"
+  }
+]

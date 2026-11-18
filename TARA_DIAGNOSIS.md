@@ -11,7 +11,7 @@
 这里的“未发现”不等于证明全链路无 bug。核对依据为 [原论文 v1 §3 / Algorithm 1](https://arxiv.org/html/2609.02639v1#S3)、[附录 F/H/I](https://arxiv.org/html/2609.02639v1#A6) 及实际源码；详细逐式检查见 公式复核（本地未发布：`outputs/peft_experiments/rank_tara_20261110_v1/diagnosis_20261111_v1/formula_review.md`）。
 
 - **原论文目标：** 从梯度场差，经局部 Taylor、Fisher/K-FAC 近似，得到初始化代理 `min_rank(θ)≤r ||ΣG(θ−W0)ΣX||F²`。对 `M=ΣG W0 ΣX=U S Vᵀ` 取 top-r：`B0=ΣG⁻¹ U_r√S_r`、`A0=√S_r V_rᵀΣX⁻¹`。它不是给下游 SFT 添加 Fisher-weighted loss，也不是直接最小化一次真实 factor-SGD 梯度投影误差；论文没有对任意模型/AdamW 给出全程改善保证。
-- **公式实现自洽：** `W:out×in`，`ΣX:in×in`，`ΣG:out×out`；G 收集的是 `dL/dlinear_output`。左右 solve、右乘逆的转置、`c=.01×mean singular value`、PEFT 两因子各除 `√s`、`Wres=W0−sB0A0` 均未发现明显错误。协方差用二阶矩和而非均值不能直接判 bug；全局标量变化可表现为互逆 factor gauge。见 [tara.py:142–174](<tara.py#L142-L174>)、[初始化安装:513–544](<experiment_initialization.py#L513-L544>)。
+- **公式实现自洽：** `W:out×in`，`ΣX:in×in`，`ΣG:out×out`；G 收集的是 `dL/dlinear_output`。左右 solve、右乘逆的转置、`c=.01×mean singular value`、PEFT 两因子各除 `√s`、`Wres=W0−sB0A0` 均未发现明显错误。协方差用二阶矩和而非均值不能直接判 bug；全局标量变化可表现为互逆 factor gauge。见 [tara.py:142–174](<efficient_llm/training/peft/tara.py#L142-L174>)、[初始化安装:513–544](<efficient_llm/training/initialization.py#L513-L544>)。
 - **balanced 是有意派生：** `A′=C A, B′=B C⁻¹`，使每 rank 两侧普通 L2 范数相等，保留各 rank 外积、BA 及上述加权低秩代理目标；**不保留因子 SGD/AdamW 的优化等价性**。一阶 SGD 诱导方向 `s²(GAᵀA+BBᵀG)` 随 gauge 改变。不能把“非论文参数化”直接叫 bug，也不能把 BA 保持当作实际梯度优势证明。见 [balance 定义](<tara_factor_balance.py#L93-L110>)。
 - **Qwen 适配：** 使用实际非方阵 Linear；historical placement 仅覆盖 24 层 MLP 的72投影及6个 full-attention 层的24投影，共96；没有适配其余 packed linear-attention 投影。这是明确覆盖范围，四组相同，不是已确认的架构错误。
 - **残差没有双扣减/错用历史权重：** 本次逐层从原始缓存 W0、cap32 初始因子重算，与 C/D 保存残差 **96/96 层完全一致**。float64 重建初始有效权重的整体相对误差为 `7.28e−8 / 1.03e−7`；既有整模型短 eval probe 也通过。两样本扩展探针再次验证 no-dropout 时接近原基座。未见错误 alpha、漏乘缩放或残差损坏。

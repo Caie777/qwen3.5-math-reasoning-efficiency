@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "protocol_version": "benchmark-protocol-v1_1",
+  "split_policy": {
+    "version": "benchmark-protocol-v1_1"
+  },
+  "inherit_from": "v1.json",
+  "name": "benchmark-smoke",
+  "tiers": {
+    "smoke": {
+      "per_benchmark": 6,
+      "splits": [
+        "dev"
+      ],
+      "description": "Smoke tier: 6 DEV rows per benchmark (24 total). Wiring/regression check only - a smoke accuracy is NEVER a benchmark claim."
+    }
+  },
+  "sources_note": [
+    "Inherits dataset identities, split plans, generation budget and manifest status from v1.json.",
+    "V1.1: the smoke tier reads the dev split, not the test split."
+  ]
+}

@@ -24,7 +24,7 @@ PROJECT = Path(__file__).resolve().parent
 DEFAULT_ROOT = PROJECT / "outputs/research_fulltest"
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
-from experiment_evaluation import (verification_protocol, check_evaluation_rows,
+from efficient_llm.training.evaluation_runner import (verification_protocol, check_evaluation_rows,
     _verification_header, _verification_prefix, _verification_state,
     _completed_verification_result)
 

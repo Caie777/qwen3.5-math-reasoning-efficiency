@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task": "svamp",
+  "note": "SYNTHETIC study fixture: hand-written rows for offline wire testing. Not a sample of SVAMP and never a benchmark accuracy.",
+  "samples": [
+    {
+      "sample_id": "svamp-smoke-0",
+      "question": "Marco has 12 marbles. He gives 5 to his sister. How many marbles does Marco have now?",
+      "answer": "12 - 5 = 7. #### 7"
+    },
+    {
+      "sample_id": "svamp-smoke-1",
+      "question": "A baker makes 9 loaves in the morning and 6 in the evening. How many loaves in total?",
+      "answer": "9 + 6 = 15. #### 15"
+    },
+    {
+      "sample_id": "svamp-smoke-2",
+      "question": "There are 4 crates with 7 bottles each. How many bottles?",
+      "answer": "4 * 7 = 28. #### 28"
+    },
+    {
+      "sample_id": "svamp-smoke-3",
+      "question": "A rope 30 m long is cut into 6 equal pieces. How long is each piece in metres?",
+      "answer": "30 / 6 = 5. #### 5"
+    },
+    {
+      "sample_id": "svamp-smoke-4",
+      "question": "Sam scores 14 points. Alex scores 3 more than Sam. How many points does Alex score?",
+      "answer": "14 + 3 = 17. #### 17"
+    },
+    {
+      "sample_id": "svamp-smoke-5",
+      "question": "A jar had 25 cookies. 9 were eaten. How many remain?",
+      "answer": "25 - 9 = 16. #### 16"
+    }
+  ]
+}

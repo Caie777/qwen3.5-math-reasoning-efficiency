@@ -1,4 +1,6 @@
-# CPU training / Transformers environment; keep vLLM in a separate environment.
+# Direct CPU training / Transformers requirements (not a full lock).
+# For reproducible training installs, use requirements-train.lock.txt instead.
+# For llama.cpp/HTTP benchmarks, use requirements-cpu.lock.txt (no PyTorch).
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.10.0+cpu
 transformers==5.3.0

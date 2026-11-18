@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "protocol_version": "benchmark-protocol-v1_1",
+  "split_policy": {
+    "version": "benchmark-protocol-v1_1"
+  },
+  "name": "benchmark-calibration-v1",
+  "inherit_from": "v1.json",
+  "calibration_pool_size": 128,
+  "tiers": {
+    "smoke": {
+      "per_benchmark": 6,
+      "splits": [
+        "calibration"
+      ],
+      "description": "Calibration-tier wiring check: 6 calibration rows per benchmark. Not a quality measurement."
+    }
+  },
+  "splits": {
+    "gsm8k": {
+      "calibration": {
+        "count": 128,
+        "method": "seeded_sample",
+        "upstream_split": "train",
+        "note": "PTQ calibration pool carved ONLY from the GSM8K training pool (never dev/test), versioned separately."
+      }
+    },
+    "math": {
+      "calibration": {
+        "count": 32,
+        "method": "stratified_sample",
+        "upstream_split": "train",
+        "stratified_by": [
+          "type",
+          "level"
+        ],
+        "note": "MATH calibration rows come from hendrycks_math train only, stratified like train/dev."
+      }
+    }
+  },
+  "sources_note": [
+    "CALIBRATION_V1: the calibration pool is carved only from the TRAINING pool, versioned and separated from train/dev/test.",
+    "Calibration manifests are NOT frozen: calibration_pool_size is applied at quantization time, so these splits report not_generated.",
+    "SVAMP and ARC-Challenge declare no training pool, therefore no calibration split exists for them."
+  ]
+}

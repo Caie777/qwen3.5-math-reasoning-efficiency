@@ -100,7 +100,7 @@ nonzero adapter component; both experiments retain the same dropout 0.05.
 
 ## Implementation and memory discipline
 
-- [Mathematical core](../../tara.py): `tara_factors`, fixed damping diagnostics,
+- [Mathematical core](../../efficient_llm/training/peft/tara.py): `tara_factors`, fixed damping diagnostics,
   `StreamingCovariance`, `initialize_tara`.
 - [Preflight and bounded smoke](../../tara_prepare.py): actual model inventory,
   per-target/block covariance memory estimates, fixed dataset manifest, exact
@@ -200,7 +200,7 @@ export HF_HOME="$PWD/.cache/huggingface"
 export HF_DATASETS_CACHE="$HF_HOME/datasets"
 export HF_HUB_DISABLE_XET=1
 .venv-tara/bin/python -m unittest discover -s tests -v
-.venv-tara/bin/python -m py_compile tara.py tara_prepare.py tara_diagnostics.py tara_checkpoint.py tara_presets.py train.py
+.venv-tara/bin/python -m py_compile efficient_llm/training/peft/tara.py efficient_llm/training/peft/prepare.py efficient_llm/training/peft/diagnostics.py efficient_llm/training/peft/checkpoint.py efficient_llm/training/peft/presets.py efficient_llm/training/sft.py
 # NEW output directory only; at most 2 examples, 1 target, 0 optimizer steps:
 .venv-tara/bin/python tara_prepare.py --smoke --smoke_samples 2 --max_length 128
 ```

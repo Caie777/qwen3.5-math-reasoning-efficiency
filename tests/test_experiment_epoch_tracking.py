@@ -7,14 +7,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import experiment
-from common import ROOT, write_json
-from experiment_config import resolve_spec, spec_hash
-from experiment_sampling import sample_train_dev
-import experiment_tracking_records as records
-from experiment_evaluation import summarize_rows
-from eval_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE
-from common import math_prompt
+import efficient_llm.training.runner as experiment  # noqa: E402
+from efficient_llm.core.common import ROOT, write_json  # noqa: E402
+from efficient_llm.training.config import resolve_spec, spec_hash  # noqa: E402
+from efficient_llm.training.sampling import sample_train_dev  # noqa: E402
+import efficient_llm.training.tracking.records as records  # noqa: E402
+from efficient_llm.training.evaluation_runner import summarize_rows  # noqa: E402
+from efficient_llm.evaluation.legacy_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE  # noqa: E402
+from efficient_llm.core.common import math_prompt  # noqa: E402
 import hashlib
 
 
@@ -144,7 +144,7 @@ class EpochTrackingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MLFLOW_REAL_TESTS') == '1', 'opt-in isolated MLflow')
     def test_real_mlflow_one_training_run_two_checkpoint_model_ids(self):
-        from mlflow_tracking_store import TrackingStore
+        from efficient_llm.training.tracking.mlflow_store import TrackingStore  # noqa: E402
         store = TrackingStore(tracking_dir=self.root / 'tracking')
         bundle = records.collect_experiment(self.run, root=self.root)
         first = store.upsert(bundle['records'])

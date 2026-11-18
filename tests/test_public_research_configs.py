@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import common
-import experiment
-from experiment_config import resolve_spec
-from experiment_evaluation import verification_protocol
+import efficient_llm.core.common as common  # noqa: E402
+import efficient_llm.training.runner as experiment  # noqa: E402
+from efficient_llm.training.config import resolve_spec  # noqa: E402
+from efficient_llm.training.evaluation_runner import verification_protocol  # noqa: E402
 from gsm8k_full_benchmark import protocol_sha256
 
 ROOT = Path(__file__).resolve().parents[1]

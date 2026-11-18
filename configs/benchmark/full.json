@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "protocol_version": "benchmark-protocol-v1_1",
+  "split_policy": {
+    "version": "benchmark-protocol-v1_1"
+  },
+  "inherit_from": "v1.json",
+  "name": "benchmark-full-v1_1",
+  "tiers": {
+    "full": {
+      "per_benchmark": 1319,
+      "splits": [
+        "test"
+      ],
+      "counts": {
+        "math": 500,
+        "svamp": 300,
+        "arc_challenge": 1172
+      },
+      "description": "Full V1.1: gsm8k 1319 + math 500 + svamp 300 + arc 1172 = 3291 official test rows."
+    }
+  },
+  "sources_note": [
+    "Inherits dataset identities and split plans from v1.json.",
+    "V1.1: SVAMP contributes its OFFICIAL Test split (300), so the total is 3291, not 3863.",
+    "max_new_tokens=512 is inherited from v1.json; truncation rate is reported per benchmark."
+  ]
+}

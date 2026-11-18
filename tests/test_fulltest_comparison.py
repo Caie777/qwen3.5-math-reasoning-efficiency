@@ -12,10 +12,10 @@ FILE = Path(__file__).resolve().parents[1] / "compare_fulltest.py"
 spec = importlib.util.spec_from_file_location("fulltest_comparison", FILE)
 comparison = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(comparison)
-import common
+import efficient_llm.core.common as common  # noqa: E402
 import gsm8k_full_benchmark as full
-from eval_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE
-from experiment_evaluation import summarize_rows
+from efficient_llm.evaluation.legacy_gsm8k import EXTRACTION_RULE, TRUNCATION_RULE  # noqa: E402
+from efficient_llm.training.evaluation_runner import summarize_rows  # noqa: E402
 
 
 def put(path, value):
@@ -272,7 +272,7 @@ class ComparisonTests(unittest.TestCase):
         self.assertNotIn("E", result["resume_claims"])
 
     def test_public_lock_creating_wrapper_and_model_loaders_are_never_called(self):
-        import experiment_evaluation
+        import efficient_llm.training.evaluation_runner as experiment_evaluation  # noqa: E402
         with mock.patch.object(experiment_evaluation, "completed_verification_result", side_effect=AssertionError("public creates lock")), \
              mock.patch.object(full, "full_dataset", side_effect=AssertionError("dataset access")), \
              mock.patch.object(full, "load_method_model", side_effect=AssertionError("model load")), \

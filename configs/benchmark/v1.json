@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "protocol_version": "benchmark-protocol-v1_1",
+  "split_policy": {
+    "version": "benchmark-protocol-v1_1",
+    "stable_sample_ids": true,
+    "pinned_dataset_revision_required": true,
+    "train_dev_disjoint": true,
+    "re_randomise_between_runs": false,
+    "stratify_math_by": [
+      "type",
+      "level"
+    ],
+    "calibration_source": "training_pool_only",
+    "tier_semantics": {
+      "smoke": "6 rows per benchmark from the dev split: wiring check only",
+      "standard": "128 rows per benchmark from the dev split: development/selection set",
+      "full": "each benchmark's official TEST split, full: confirmatory",
+      "selection_warning": "standard runs on dev; a dev accuracy is a SELECTION-set number, not a test result"
+    }
+  },
+  "name": "benchmark-protocol-v1_1",
+  "seed": 3407,
+  "manifest_dir": "data/manifests/benchmark_protocol_v1_1",
+  "calibration_pool_size": 128,
+  "sources_note": [
+    "Protocol V1.1 (2026-11-18). V1 is preserved as history in data/manifests/benchmark_protocol_v1/ and docs.",
+    "SVAMP now uses the OFFICIAL split: dev from official Train(700), test = official Test(300). V1 mixed them into a 1000-row pool, which made 606/872 'test' rows official train.",
+    "MATH-500 has its own pinned identity (HuggingFaceH4/MATH-500) and never inherits the hendrycks_math revision.",
+    "Every dataset revision is pinned to a commit SHA resolved on 2026-11-18.",
+    "Raw data must be present at $QWEN35_DATASETS (default /home/caie/datasets); nothing downloads implicitly.",
+    "Rebuild/verify with `python -m efficient_llm.cli benchmark-freeze --verify-only` (training env: needs pyarrow).",
+    "math:test source = HuggingFaceH4/MATH-500 @ 6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be (test.jsonl). MATH-500 is a 500-row subset of MATH Test and is NOT an independent benchmark."
+  ],
+  "generation": {
+    "temperature": 0.0,
+    "do_sample": false,
+    "top_p": 1.0,
+    "top_k": 0,
+    "enable_thinking": false,
+    "seed": 3407,
+    "note": "Greedy decoding only. max_new_tokens=512 is the single shared budget for every tier and backend (GSM8K median CoT is ~196 tokens, p90 ~310; 64 tokens truncated most CoT answers). Flags declared here are passed to the backend adapters; a backend that cannot honour one must report that in its metadata rather than silently ignoring it.",
+    "max_new_tokens": 512
+  },
+  "datasets": {
+    "gsm8k": {
+      "name": "openai/gsm8k",
+      "config": "main",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "split_names": {
+        "train": "train",
+        "dev": "train",
+        "test": "test"
+      },
+      "source_kind": "huggingface"
+    },
+    "math": {
+      "name": "EleutherAI/hendrycks_math",
+      "config": "all",
+      "revision": "21a5633873b6a120296cce3e2df9d5550074f4a3",
+      "split_names": {
+        "train": "train",
+        "dev": "train",
+        "test": "test"
+      },
+      "source_kind": "huggingface"
+    },
+    "svamp": {
+      "name": "ChilleD/SVAMP",
+      "config": "default",
+      "revision": "5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef",
+      "split_names": {
+        "train": "train",
+        "dev": "train",
+        "test": "train"
+      },
+      "source_kind": "huggingface"
+    },
+    "arc_challenge": {
+      "name": "allenai/ai2_arc",
+      "config": "ARC-Challenge",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "split_names": {
+        "dev": "validation",
+        "validation": "validation",
+        "test": "test"
+      },
+      "source_kind": "huggingface"
+    }
+  },
+  "splits": {
+    "gsm8k": {
+      "train": {
+        "count": 256,
+        "method": "seeded_sample",
+        "upstream_split": "train",
+        "note": "Head of the seeded permutation of official main/train (7473 rows)."
+      },
+      "dev": {
+        "count": 128,
+        "method": "seeded_sample",
+        "upstream_split": "train",
+        "note": "Slice immediately after train, therefore disjoint by construction."
+      },
+      "test": {
+        "count": 1319,
+        "method": "full",
+        "upstream_split": "test",
+        "blind": false,
+        "historical_use": true,
+        "note": "Official GSM8K test split, natural order. This project already reported on it, so it is NOT a blind holdout."
+      }
+    },
+    "math": {
+      "train": {
+        "count": 256,
+        "method": "stratified_sample",
+        "upstream_split": "train",
+        "stratified_by": [
+          "type",
+          "level"
+        ],
+        "note": "Stratified by subject (`type`) and `level`; round-robin over sorted strata."
+      },
+      "dev": {
+        "count": 128,
+        "method": "stratified_sample",
+        "upstream_split": "train",
+        "stratified_by": [
+          "type",
+          "level"
+        ],
+        "note": "Next 128 rows of the same stratified sequence, disjoint from train."
+      },
+      "test": {
+        "count": 500,
+        "method": "full",
+        "upstream_split": "test",
+        "overlaps_test": false,
+        "blind": false,
+        "historical_use": true,
+        "note": "MATH-500 is a curated subset of the MATH test problems and is itself widely used; reporting it must never be described as a blind holdout."
+      }
+    },
+    "svamp": {
+      "dev": {
+        "count": 128,
+        "method": "seeded_sample",
+        "upstream_split": "train",
+        "note": "128 rows sampled from the OFFICIAL SVAMP Train split (700)."
+      },
+      "test": {
+        "count": 300,
+        "method": "full",
+        "upstream_split": "test",
+        "overlaps_dev": false,
+        "note": "Entire official SVAMP Test split (300), in upstream order."
+      }
+    },
+    "arc_challenge": {
+      "dev": {
+        "count": 128,
+        "method": "seeded_sample",
+        "upstream_split": "validation",
+        "note": "128 of the 1172 official validation rows."
+      },
+      "test": {
+        "count": 1172,
+        "method": "full",
+        "upstream_split": "test",
+        "blind": false,
+        "historical_use": true,
+        "note": "Official ARC-Challenge test split."
+      }
+    }
+  },
+  "tiers": {
+    "smoke": {
+      "per_benchmark": 6,
+      "splits": [
+        "dev"
+      ],
+      "description": "6 rows per benchmark from the dev split (24 total): wiring check only, never a benchmark claim."
+    },
+    "standard": {
+      "per_benchmark": 128,
+      "splits": [
+        "dev"
+      ],
+      "description": "Standard V1.1: 128 dev rows per benchmark = 512 rows. These are DEV (selection) rows, not test rows."
+    },
+    "full": {
+      "per_benchmark": 1319,
+      "splits": [
+        "test"
+      ],
+      "counts": {
+        "math": 500,
+        "svamp": 300,
+        "arc_challenge": 1172
+      },
+      "description": "Full V1.1: gsm8k 1319 + math 500 + svamp 300 + arc 1172 = 3291 official test rows."
+    }
+  }
+}

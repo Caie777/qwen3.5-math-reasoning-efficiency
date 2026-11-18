@@ -14,7 +14,7 @@ import re
 
 import numpy as np
 
-from experiment_sampling import sample_train_dev, subset_identity
+from efficient_llm.training.sampling import sample_train_dev, subset_identity
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / 'outputs/peft_experiments/_sampling_audit_512_256_seed3407_v1'
@@ -98,7 +98,7 @@ def audit(output):
     os.environ['HF_HUB_OFFLINE'] = '1'
     os.environ['HF_DATASETS_OFFLINE'] = '1'
     from datasets import load_dataset
-    from experiment_runtime import load_train_dataset
+    from efficient_llm.training.runtime import load_train_dataset  # noqa: E402
 
     train = load_train_dataset()  # Identical source/ID assignment as experiment._sample.
     test = load_dataset('openai/gsm8k', 'main', split='test')

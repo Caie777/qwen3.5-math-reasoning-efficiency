@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "4b-smoke-integration-001",
+  "family": "first_real_runs",
+  "status": "planned",
+  "model_id": "qwen35-4b",
+  "quantization": {
+    "method": "whichever operator artifact is served; recorded from the GGUF fact record, not assumed",
+    "registry_key": "gguf-q4_k_m",
+    "bits": 4,
+    "group_size": 256,
+    "artifact_path_env": "QWEN35_4B_GGUF",
+    "expected_bytes_approx": null,
+    "expected_bytes_basis": "Not predicted for this config: the smoke integration check reads the real gguf_file_bytes and reports it. A prediction here would be redundant with the Q4_K_M arm.",
+    "expected_fits_7_6_gib": null,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "benchmark-protocol-v1",
+    "protocol_version": 1,
+    "tier": "smoke",
+    "config_path": "configs/benchmark/smoke.json",
+    "splits": {
+      "gsm8k": "data/fixtures/gsm8k_smoke.json (2 synthetic questions; NOT official GSM8K and NOT a random sample)"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 64,
+      "max_new_tokens_note": "Smoke only; hits the token limit routinely, which is why no accuracy may be reported.",
+      "seed": 3407
+    },
+    "report_metrics": [
+      "completion_rate",
+      "truncation_rate",
+      "latency_seconds"
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "wsl2_memory_cap_basis": "measured locally: /proc/meminfo MemTotal",
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "declared config value, not tuned and not measured",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "python3 -m efficient_llm.cli server-command --model qwen35-4b --local-config configs/local.json",
+    "evaluate_entry": "python3 -m efficient_llm.cli evaluate --dataset data/fixtures/gsm8k_smoke.json --limit 2",
+    "benchmark_entry": "python3 -m efficient_llm.cli benchmark --warmup 1 --repeats 3",
+    "artifacts_output_dir": "outputs/lab/",
+    "output_naming": "new file per run; existing outputs are refused, never overwritten"
+  },
+  "prerequisites": {
+    "requires": [
+      "llama.cpp build supporting the Qwen3.5 GGUF architecture, with its version/commit recorded",
+      "operator-supplied GGUF referenced by $QWEN35_4B_GGUF",
+      "no V1 split manifests required: this is the cheapest end-to-end check of config -> server -> HTTP -> evaluation -> JSON"
+    ],
+    "missing": []
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": null
+  },
+  "notes": "Run this FIRST. It validates the integration chain, not the model. Two synthetic questions can never be reported as GSM8K accuracy, even at 2/2."
+}

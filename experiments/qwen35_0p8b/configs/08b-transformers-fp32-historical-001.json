@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "08b-transformers-fp32-historical-001",
+  "family": "historical",
+  "status": "blocked",
+  "model_id": "qwen35-0.8b",
+  "quantization": {
+    "method": "none: local CPU float32 Transformers snapshot, no quantization",
+    "registry_key": "gguf-f16",
+    "bits": null,
+    "group_size": null,
+    "artifact_path_env": "QWEN35_08B_MODEL",
+    "expected_bytes_approx": null,
+    "expected_bytes_basis": "Not applicable for this record: it describes an already-integrated historical route, not a quantization artifact.",
+    "expected_fits_7_6_gib": null,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "historical-0p8b-gsm8k-protocol",
+    "protocol_version": 1,
+    "tier": null,
+    "splits": {
+      "gsm8k_full_test": "official TEST 1319, natural order, greedy 256, thinking off, CPU FP32 (already measured historically)"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 256,
+      "max_new_tokens_note": "Matches the frozen historical full-test protocol.",
+      "seed": 3407
+    },
+    "report_metrics": ["gsm8k_accuracy"]
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "historical runs used the legacy training environment; thread counts varied by stage",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "not applicable: Transformers backend loads the model in-process",
+    "evaluate_entry": "efficient_llm/evaluation (shared layer); historical commands remain in README and REPRODUCIBILITY.md",
+    "benchmark_entry": "not applicable for this record",
+    "artifacts_output_dir": "results/ (frozen, read-only) and outputs/ (ignored)",
+    "output_naming": "historical files are frozen; never renumbered or overwritten"
+  },
+  "prerequisites": {
+    "requires": [
+      "the historical 0.8B local snapshot referenced by $QWEN35_08B_MODEL and the isolated torch environment",
+      "re-running the frozen full-test protocol would be a NEW run and must be labelled as such, not merged with the frozen numbers"
+    ],
+    "missing": ["this record is a pointer to completed historical work; nothing is scheduled"]
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": "results/peft_research_summary.json, results/base_eval_summary.json, results/lora_eval_summary.json"
+  },
+  "notes": "Pointer record only. The measured historical numbers live in this repo's results/ and research/ files; this config exists so the 0.8B route appears in the same machine-readable index as 4B/9B without inventing a quantization arm for it."
+}

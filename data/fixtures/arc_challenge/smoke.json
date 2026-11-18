@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "task": "arc_challenge",
+  "note": "SYNTHETIC study fixture: hand-written rows for offline wire testing. Not a sample of ARC-Challenge and never a benchmark accuracy.",
+  "samples": [
+    {
+      "sample_id": "arc-smoke-0",
+      "question": "Which of these is a renewable source of energy?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C"
+        ],
+        "text": [
+          "Coal",
+          "Wind",
+          "Petroleum"
+        ]
+      },
+      "answer": "B"
+    },
+    {
+      "sample_id": "arc-smoke-1",
+      "question": "What force keeps a ball on the ground when dropped?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C"
+        ],
+        "text": [
+          "Gravity",
+          "Magnetism",
+          "Friction"
+        ]
+      },
+      "answer": "A"
+    },
+    {
+      "sample_id": "arc-smoke-2",
+      "question": "Which state of matter has a definite shape and volume?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "text": [
+          "Liquid",
+          "Gas",
+          "Solid",
+          "Plasma"
+        ]
+      },
+      "answer": "C"
+    },
+    {
+      "sample_id": "arc-smoke-3",
+      "question": "Which organ pumps blood through the body?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C"
+        ],
+        "text": [
+          "Lung",
+          "Heart",
+          "Kidney"
+        ]
+      },
+      "answer": "B"
+    },
+    {
+      "sample_id": "arc-smoke-4",
+      "question": "Water boils at what temperature at standard pressure?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "text": [
+          "50 degrees C",
+          "100 degrees C",
+          "150 degrees C",
+          "200 degrees C"
+        ]
+      },
+      "answer": "B"
+    },
+    {
+      "sample_id": "arc-smoke-5",
+      "question": "Which process do plants use to make food from sunlight?",
+      "choices": {
+        "label": [
+          "A",
+          "B",
+          "C"
+        ],
+        "text": [
+          "Respiration",
+          "Photosynthesis",
+          "Digestion"
+        ]
+      },
+      "answer": "B"
+    }
+  ]
+}

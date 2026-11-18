@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Conservative offline no-training test entrypoint; explicit reviewed allowlist.
+"""Conservative offline no-training test entrypoint.
 
-No training smoke, real calibration smoke, model downloads, actual model weights,
-optional real MLflow integration, or one-off night-shell tests are executed.
-Synthetic tensors/forward/backward, mock Trainers and JSON fixtures are allowed.
+Runs every test module under ``tests/`` (including the migrated subpackages) with
+network resolution and opt-in integrations disabled. No training smoke, real
+calibration smoke, model downloads, actual model weights, optional real MLflow
+integration, or one-off night-shell tests are executed. Synthetic
+tensors/forward/backward, mock Trainers and JSON fixtures are allowed.
+
+Requires the isolated CPU training environment (torch/transformers/peft); the
+stdlib-only framework suites are also runnable on their own, e.g.::
+
+    python3 -m unittest discover -s tests/evaluation -t .
+    python3 -m unittest discover -s tests/quantization -t .
 """
 import os
 from pathlib import Path
@@ -12,43 +20,20 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-TEST_MODULES = (
-    'test_answer_extraction',
-    'test_compare_experiments',
-    'test_experiment_config',
-    'test_experiment_continuation',
-    'test_experiment_dev',
-    'test_experiment_dora',
-    'test_experiment_epoch_tracking',
-    'test_experiment_evaluation',
-    'test_experiment_initialization',
-    'test_experiment_placement',
-    'test_experiment_runner',
-    'test_experiment_runtime',
-    'test_experiment_sampling',
-    'test_experiment_screening',
-    'test_experiment_stage_budget',
-    'test_experiment_stage_runner',
-    'test_experiment_tracking_hooks',
-    'test_experiment_tracking_management',
-    'test_experiment_tracking_records',
-    'test_gsm8k_full_benchmark',
-    'test_gsm8k_sampling_audit',
-    'test_mlflow_tracking_store',
-    'test_tara',
-    'test_tara_balance_integration',
-    'test_tara_checkpoint',
-    'test_tara_diagnostics',
-    'test_tara_eval_integrity',
-    'test_tara_eval_models',
-    'test_tara_factor_balance',
-    'test_tara_formal',
-    'test_tara_formal_eval_driver',
-    'test_tara_preparation',
-    'test_tara_presets',
-    'test_fulltest_comparison',
-    'test_public_research_configs',
-)
+TESTS = ROOT / 'tests'
+
+# Kept as an explicit exclusion list so a stray opt-in or helper module can never
+# be picked up by discovery. Discovery itself walks tests/**/test_*.py.
+EXCLUDED = ()
+
+
+def test_module_names():
+    """Every ``tests/**.py`` matching ``test_*.py`` as an importable dotted name."""
+    names = []
+    for path in sorted(TESTS.rglob('test_*.py')):
+        relative = path.relative_to(ROOT).with_suffix('')
+        names.append('.'.join(relative.parts))
+    return tuple(name for name in names if name not in EXCLUDED)
 
 
 def main():
@@ -65,8 +50,12 @@ def main():
     import torch
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName('tests.' + name)
-                               for name in TEST_MODULES)
+    names = test_module_names()
+    if not names:
+        raise SystemExit('no test modules discovered under tests/')
+    print(f'{len(names)} test modules discovered', file=sys.stderr)
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(name)
+                               for name in names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
 

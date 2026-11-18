@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "models": {
+    "qwen35-0.8b": {
+      "backend": "transformers",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "quantization": "float32",
+      "context_length": 2048
+    },
+    "qwen35-4b": {
+      "backend": "llama_cpp",
+      "quantization": "GGUF Q4_K_M (bartowski/Qwen_Qwen3.5-4B-GGUF); mixed-precision allocation, NOT uniformly 4-bit - verify per-tensor types from GGUF metadata",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "served_model": "qwen35-4b",
+      "context_length": 2048,
+      "revision": "4168f45a16a1290d65a4ec0fa312ae917a4c15d6"
+    },
+    "qwen35-9b": {
+      "backend": "llama_cpp",
+      "quantization": "GGUF Q4_K_M / Q3_K_M / Q2_K available on disk (bartowski/Qwen_Qwen3.5-9B-GGUF); route disabled",
+      "served_model": "qwen35-9b",
+      "enabled": false,
+      "context_length": 2048,
+      "revision": "182be2fd6c7bc44887d88a91cb03ff009cc9f549"
+    }
+  },
+  "source_models": {
+    "qwen35-4b-bf16": {
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "precision": "BF16",
+      "license": "apache-2.0",
+      "role": "source model for PTQ calibration and mixed-precision quantization; not served directly",
+      "local_path_env": "QWEN35_4B_BF16"
+    }
+  }
+}

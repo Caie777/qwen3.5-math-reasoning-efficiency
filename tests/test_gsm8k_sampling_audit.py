@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-import experiment
-from experiment_sampling import sample_train_dev, validate_sampling_identity
+import efficient_llm.training.runner as experiment  # noqa: E402
+from efficient_llm.training.sampling import sample_train_dev, validate_sampling_identity  # noqa: E402
 from gsm8k_sampling_audit import IDENTITY_KEYS, measurements, ks_distance, summarize
 
 

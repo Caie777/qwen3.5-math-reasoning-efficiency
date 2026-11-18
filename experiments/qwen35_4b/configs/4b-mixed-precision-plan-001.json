@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "quantization_experiment_config",
+  "experiment_id": "4b-mixed-precision-plan-001",
+  "family": "first_real_runs",
+  "status": "blocked",
+  "model_id": "qwen35-4b",
+  "quantization": {
+    "method": "mixed-precision per-layer bit assignment (NOT IMPLEMENTED)",
+    "registry_key": "mixed-precision-plan",
+    "bits": null,
+    "group_size": null,
+    "artifact_path_env": "QWEN35_4B_GGUF_MIXED",
+    "expected_bytes_approx": null,
+    "expected_bytes_basis": "NOT ESTIMABLE: the bit assignment does not exist yet, so no byte count can honestly be predicted.",
+    "expected_fits_7_6_gib": null,
+    "verified_by_container": false
+  },
+  "benchmark": {
+    "protocol_name": "benchmark-protocol-v1",
+    "protocol_version": 1,
+    "tier": "standard",
+    "config_path": "configs/benchmark/standard_v1.json",
+    "splits": {
+      "gsm8k": "gsm8k/test (official, historically reused: never 'blind')",
+      "math": "math/math-500",
+      "svamp": "svamp/test",
+      "arc": "arc/arc-challenge/test"
+    },
+    "generation": {
+      "temperature": 0,
+      "thinking": false,
+      "max_new_tokens": 512,
+      "max_new_tokens_note": "Identical to the other arms for comparability.",
+      "seed": 3407
+    },
+    "report_metrics": [
+      "gsm8k_accuracy",
+      "math_accuracy",
+      "svamp_accuracy",
+      "arc_challenge_accuracy",
+      "completion_rate",
+      "truncation_rate",
+      "latency_seconds",
+      "throughput_tokens_per_second"
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12500H (12th Gen)",
+    "gpu": false,
+    "wsl2_memory_cap_kib": 7991488,
+    "wsl2_memory_cap_basis": "measured locally: /proc/meminfo MemTotal",
+    "n_gpu_layers": 0,
+    "threads": 4,
+    "threads_basis": "declared config value, not tuned and not measured",
+    "ctx_size": 2048,
+    "parallel": 1
+  },
+  "runner": {
+    "server_command_source": "python3 -m efficient_llm.cli server-command --model qwen35-4b --local-config configs/local.json",
+    "evaluate_entry": "python3 -m efficient_llm.cli evaluate",
+    "benchmark_entry": "python3 -m efficient_llm.cli benchmark",
+    "artifacts_output_dir": "outputs/lab/4b/",
+    "output_naming": "new file per run; existing outputs are refused, never overwritten"
+  },
+  "prerequisites": {
+    "requires": [
+      "a working layer-wise sensitivity measurement (efficient_llm.quantization.sensitivity.run_layer_sensitivity raises NotImplementedError today)",
+      "a mixed-precision assignment search (plan_mixed_precision also raises NotImplementedError)",
+      "a quantizer able to WRITE a per-layer mixed GGUF: this repo only reads GGUF",
+      "a completed Q4_K_M baseline to compare against",
+      "generated V1 split manifests for all four datasets (not generated yet)"
+    ],
+    "missing": [
+      "sensitivity measurement: NOT IMPLEMENTED",
+      "mixed-precision assignment: NOT IMPLEMENTED",
+      "GGUF writing / per-layer mixed quantization: NOT IMPLEMENTED"
+    ]
+  },
+  "results": {
+    "status": "not_run",
+    "measured_at": null,
+    "run_id": null,
+    "reference": null
+  },
+  "notes": "Explicit placeholder so the mixed-precision question is scheduled rather than forgotten. Nothing about it can be measured until the three prerequisites above exist. See docs/QUANTIZATION_ROADMAP.md phases 3-4."
+}
