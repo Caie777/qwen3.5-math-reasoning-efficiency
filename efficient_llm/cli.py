@@ -108,7 +108,13 @@ def parser():
                                   "--protocol is an accepted alias")
     run_command.add_argument("--tier", choices=("smoke", "standard", "full"), default="smoke")
     run_command.add_argument("--tasks", default=None,
-                             help="comma-separated subset of the four benchmarks (default: all four)")
+                             help="default: all four benchmarks; 'math' is supported for V1.1 frozen dev Smoke diagnostics")
+    run_command.add_argument("--math-pair", choices=("off", "on"),
+                             help="V1.1 MATH dev prefix: off=24/1024, on=6/1536; includes a Thinking gate")
+    run_command.add_argument("--http-timeout-seconds", type=positive_int, default=None,
+                             help="generation HTTP timeout, only with --math-pair (default: 1800 seconds)")
+    run_command.add_argument("--probe-only", action="store_true",
+                             help="with --math-pair, write the 64-token A/B probe instead of evaluating samples")
     run_command.add_argument("--max-new-tokens", type=positive_int, default=None,
                              help="override the config's generation budget")
     run_command.add_argument("--fixtures", action="store_true",
@@ -233,14 +239,37 @@ def _run_benchmark(args, config):
         raise ValueError("--limit applies only to --fixtures self-checks; real runs use the split manifest")
     protocol = _benchmark_config(args.config)
     tier = protocol.tier(args.tier)
-    tasks = tuple(item.strip() for item in args.tasks.split(",")) if args.tasks else protocol.dataset_names
+    pair = args.math_pair
+    if args.probe_only and not pair:
+        raise ValueError("--probe-only requires --math-pair")
+    if args.http_timeout_seconds is not None and not pair:
+        raise ValueError("--http-timeout-seconds requires --math-pair")
+    if pair and (args.fixtures or args.tasks or args.max_new_tokens is not None
+                 or protocol.protocol_version != "benchmark-protocol-v1_1"
+                 or tier.name != "smoke" or tier.splits != ("dev",)):
+        raise ValueError("--math-pair uses the V1.1 frozen dev prefix with fixed tasks and budget")
+    if pair and (config.backend != "llama_cpp" or config.model_id not in ("qwen35-4b", "qwen35-4b-bf16")
+                 or config.threads != 4 or config.context_length != 4096 or config.adapter_path):
+        raise ValueError("--math-pair requires a Q4 or BF16 llama.cpp route, 4 threads, and context 4096")
+    pair_count = 24 if pair == "off" else 6 if pair else None
+    tasks = ("math",) if pair else (tuple(item.strip() for item in args.tasks.split(","))
+                                    if args.tasks else protocol.dataset_names)
+    tier_record = (dict(name="math_pair", splits=["dev"], per_benchmark=pair_count,
+                        description="MATH paired deployment diagnostic, not the Smoke or Standard score")
+                   if pair else tier.as_dict())
     for task in tasks:
         if task not in protocol.dataset_names:
             raise ValueError(f"unknown benchmark {task!r}; choose from {list(protocol.dataset_names)}")
-    if tuple(tasks) != protocol.dataset_names:
+    math_diagnostic = (
+        tasks == ("math",) and not args.fixtures
+        and protocol.protocol_version == "benchmark-protocol-v1_1"
+        and tier.name == "smoke" and tier.splits == ("dev",)
+        and tier.rows_per_benchmark("math") == 6
+    )
+    if tasks != protocol.dataset_names and not (math_diagnostic or pair):
         raise ValueError(
-            "V1 evaluates all four benchmarks together so their four accuracies stay comparable; "
-            f"got {list(tasks)}"
+            "Run all four benchmarks, or use --tasks math only for the V1.1 frozen dev Smoke "
+            f"diagnostic; got {list(tasks)}"
         )
     split = tier.splits[0] if len(tier.splits) == 1 else None
     if split is None:
@@ -257,6 +286,14 @@ def _run_benchmark(args, config):
         seed=int(protocol.generation.get("seed", protocol.seed)),
         thinking_mode={True: "enabled", False: "disabled"}.get(protocol.generation.get("enable_thinking"), "unspecified"),
     )
+    if pair:
+        generation = GenerationSettings(max_new_tokens=1024 if pair == "off" else 1536,
+                                        thinking_mode="disabled" if pair == "off" else "enabled")
+    budget = generation.max_new_tokens
+
+    def wanted_rows(task):
+        return pair_count if pair else tier.rows_per_benchmark(task)
+
     evaluation = EvaluationProtocol(
         tasks=tasks, generation=generation, split=split,
         answer_policy=AnswerPolicy(math_degraded_policy=args.math_degraded_policy,
@@ -286,7 +323,7 @@ def _run_benchmark(args, config):
         datasets, data_source = {}, "frozen_manifest"
         for task in tasks:
             frozen_dataset = load_frozen(task, split, manifests=protocol.manifest_dir)
-            wanted = tier.rows_per_benchmark(task)
+            wanted = wanted_rows(task)
             if len(frozen_dataset) < wanted:
                 raise ValueError(
                     f"{task}:{split} has {len(frozen_dataset)} frozen rows but tier "
@@ -318,7 +355,10 @@ def _run_benchmark(args, config):
                          else identity.get("file_sha256")),
         )
 
-    backend = create_backend(config)
+    # Transport timeout is not part of the resume identity: failed requests
+    # may be retried with a longer wait, without regenerating completed rows.
+    backend = (create_backend(config, timeout_seconds=args.http_timeout_seconds or 1800)
+               if pair else create_backend(config))
     backend.configure_generation(generation)
     model_identity = ModelIdentity.from_model_config(config)
     server_info = local_receipt = None
@@ -329,8 +369,20 @@ def _run_benchmark(args, config):
             # Do not send generations to an unhealthy or unrelated route. A
             # fresh run still writes per-sample errors; never reuse a journal
             # when the backend identity cannot be observed.
-            if args.resume is not None:
+            if args.resume is not None or pair:
                 raise
+        if pair:
+            from .quantization.gguf import inspect_gguf
+
+            gguf = inspect_gguf(config.model_path, with_sha256=False)
+            expected_type = 32 if config.model_id.endswith("-bf16") else 15
+            if (not gguf.ok or gguf.architecture != "qwen35" or gguf.file_type_id != expected_type
+                    or not server_info.get("reported_model_path_matches_config")
+                    or server_info.get("context_length") != 4096 or server_info.get("total_slots") != 1
+                    or server_info.get("server_version") != "b12257-17701e48d"
+                    or not gguf.chat_template_sha256
+                    or gguf.chat_template_sha256 != server_info.get("chat_template_sha256")):
+                raise ValueError("MATH pair needs the expected GGUF, matching server path/template, b12257, context 4096 and one slot")
         local_receipt = artifact_receipt(config.model_path)
         model_identity = replace(model_identity, artifact_kind="gguf", artifact_sha256=local_receipt["sha256"])
         effective_context = server_info.get("context_length") if server_info else None
@@ -340,7 +392,7 @@ def _run_benchmark(args, config):
         "identity_version": 2,
         "protocol_version": protocol.protocol_version,
         "protocol_sha256": protocol.sha256,
-        "tier": tier.name,
+        "tier": tier_record["name"],
         "split": split,
         "evaluation_sha256": evaluation.sha256,
         "generation": generation.as_dict(),
@@ -354,6 +406,17 @@ def _run_benchmark(args, config):
         "data": {task: sha256_json({"identity": identity.as_dict(), "rows_sha256": rows_sha256[task]})
                  for task, identity in data_identities.items()},
     }
+    thinking_probe = None
+    if pair:
+        from .evaluation import answers
+        from .inference.thinking_probe import probe_thinking
+
+        run_identity["math_checker_sha256"] = hashlib.sha256(Path(answers.__file__).read_bytes()).hexdigest()
+        if args.probe_only:
+            payload = probe_thinking(backend, generation)
+            write_result(args.output, {"model": config.model_id, "artifact": local_receipt,
+                                       "server": server_info, "thinking_probe": payload})
+            return 0
     with ExitStack() as stack:
         journals = None
         if args.resume is not None:
@@ -364,6 +427,8 @@ def _run_benchmark(args, config):
             resumed = {task: len(journal) for task, journal in journals.items()}
             print(f"resume: {sum(resumed.values())} completed sample(s) on disk {resumed}",
                   file=sys.stderr)
+        if pair:
+            thinking_probe = probe_thinking(backend, generation)
         evaluation_out = evaluate_tasks(adapters, datasets, backend, evaluation, split=split,
                                         journals=journals)
 
@@ -388,9 +453,12 @@ def _run_benchmark(args, config):
         generation={**generation.as_dict(), "answer_policy": evaluation.answer_policy.as_dict()},
         results=results,
         protocol={"protocol_version": protocol.protocol_version, "config_sha256": protocol.config_sha256,
-                  "protocol_sha256": protocol.sha256, "tier": tier.as_dict(), "split": split,
+                  "protocol_sha256": protocol.sha256, "tier": tier_record, "split": split,
                   "prompt_rules": {task: evaluation.prompt_rule(task) for task in tasks},
-                  "evaluation_sha256": evaluation.sha256},
+                  "evaluation_sha256": evaluation.sha256,
+                  **({"diagnostic": "math_pair", "thinking_arm": pair,
+                      "selection": "ordered prefix of the frozen MATH dev manifest"} if pair else
+                     {"diagnostic": "math_smoke_subset"} if math_diagnostic else {})},
         environment=environment_snapshot(), result_file=str(args.output),
         performance=evaluation_out["performance"],
         notes=[
@@ -406,7 +474,7 @@ def _run_benchmark(args, config):
     if not args.fixtures:
         mismatches = {}
         for task, body in evaluation_out["per_task"].items():
-            wanted = tier.rows_per_benchmark(task)
+            wanted = wanted_rows(task)
             if int(body.get("total") or 0) != wanted:
                 mismatches[task] = {"declared": wanted, "reported": body.get("total")}
         if mismatches:
@@ -427,6 +495,10 @@ def _run_benchmark(args, config):
     if offset != len(evaluation_out["samples"]):
         raise ValueError("sample records do not match per-task counts")
     record["backend_metadata"] = metadata
+    if pair:
+        record["thinking_probe"] = thinking_probe
+        record["notes"].append("Compare BF16/Q4 within a mode as deployment arms, not pure quantization loss. "
+                               "On/Off have different budgets and sample counts.")
     if local_receipt is not None:
         record["declared_artifact"] = {**local_receipt, "identity_verified_against_server": False}
     record["resume_identity_sha256"] = sha256_json(run_identity)

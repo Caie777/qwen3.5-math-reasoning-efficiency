@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scope": "Aggregate-only archive audit plus deterministic offline regrading; no new inference or training",
+  "quantization_dev": {
+    "protocol": "benchmark-protocol-v1_1",
+    "task": "MATH dev",
+    "sampling": {"temperature": 0, "top_p": 1, "top_k": 0, "seed": 3407},
+    "artifacts": {
+      "bf16": {"source": "Qwen/Qwen3.5-4B", "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", "kind": "local text MOSTLY_BF16 GGUF", "bytes": 8665619904, "sha256": "640bf88024fc6c84c262f3140047c57559d78194ff17d1e5eefcd9dcab4205fe"},
+      "q4": {"source": "bartowski/Qwen_Qwen3.5-4B-GGUF", "revision": "4168f45a16a1290d65a4ec0fa312ae917a4c15d6", "kind": "community Q4_K_M GGUF with imatrix metadata", "bytes": 3013027808, "sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983"}
+    },
+    "runs": [
+      {"artifact":"bf16", "thinking":"off", "cap":1024, "correct":19, "graded":22, "scheduled":24, "backend_errors":2, "cap_hits":3, "archive":"outputs/math-pair-v1_1/qwen35-4b-bf16-off/result.json", "archive_sha256":"29977cf4dc5d60e1cb73a299adf1294bd3fb53604af007189bebf7ac8810e4cb"},
+      {"artifact":"q4", "thinking":"off", "cap":1024, "correct":19, "graded":24, "scheduled":24, "backend_errors":0, "cap_hits":5, "archive":"outputs/math-pair-v1_1/qwen35-4b-off/result.json", "archive_sha256":"2f8e45be9169a9b568e809b27cedd40dfb88a735ced964d3bc065166e79a550a"},
+      {"artifact":"bf16", "thinking":"on", "cap":1536, "correct":1, "graded":6, "scheduled":6, "empty_generations_graded_incorrect":5, "cap_hits":5, "archive":"outputs/math-pair-v1_1/qwen35-4b-bf16-on/result.json", "archive_sha256":"fd45738b4a726b68bdcf97df364a517e9295b7586d52d08c51c039e06ecb5ea7"},
+      {"artifact":"q4", "thinking":"on", "cap":1536, "correct":0, "graded":6, "scheduled":6, "empty_generations_graded_incorrect":5, "cap_hits":6, "archive":"outputs/math-pair-v1_1/qwen35-4b-on/result.json", "archive_sha256":"19b296b605819ab5a4bab07f36c5436e048cd92bcaee5120f4a167196d78d00b"}
+    ],
+    "thinking_off_performance": {
+      "native_decode_method":"sum(server_timings.predicted_n) / (sum(server_timings.predicted_ms)/1000); independently per arm over requests with timings; excludes prefill/client and is not common-success paired throughput",
+      "server_peak_rss_method":"GNU /usr/bin/time -v maximum RSS (KiB) per successful llama-server process; CPU, 4 threads, context 4096, 1 slot, exit 0; excludes client; relative reduction uses BF16 denominator",
+      "bf16":{"timed_requests":22,"backend_failures_excluded":2,"predicted_tokens":15242,"predicted_ms":5195614.053,"native_decode_tok_s":2.9336282188241283,"server_peak_rss_kib":8774592,"rss_archive":"outputs/math-pair-v1_1/qwen35-4b-bf16-off/server.time.23cyhH","rss_archive_sha256":"9a7369b50c0e6dc435edea3a03df9ba9451d63c95775c96ec837669b1acb320b"},
+      "q4":{"timed_requests":24,"backend_failures_excluded":0,"predicted_tokens":17320,"predicted_ms":1785302.094,"native_decode_tok_s":9.701439357635122,"server_peak_rss_kib":4522428,"rss_archive":"outputs/math-pair-v1_1/qwen35-4b-off/server.time.UmkFQf","rss_archive_sha256":"7f1807318a308b05a662e10cab89a2cada7e92c15f112ea3952f6897c0aa3f48"},
+      "server_peak_rss_reduction_pct":48.45996258287565
+    },
+    "same_normalized_rows_within_thinking_mode": true,
+    "same_exact_source_revision_across_artifacts_verified": false
+  },
+  "q4_full_test": {
+    "artifact": "same community Q4_K_M as above",
+    "archive": "outputs/full-q4-v1_1-off-1024/result.json",
+    "archive_sha256": "30455c2620e5211fb5888eff93ac94700d29e8542e39b5c6274046bb9e18d886",
+    "run_id": "run-1a607dee88eebf74",
+    "archive_status": "completed_with_errors",
+    "protocol": "benchmark-protocol-v1_1",
+    "thinking": "off",
+    "sampling": {"temperature": 0, "top_p": 1, "top_k": 0, "seed": 3407},
+    "cap_new_tokens": 1024,
+    "checker": {"answers_py_sha256":"8ff5f706dc6a41ecd63b0e65613857c2d95971d11f8f9a70c7b2c8407eb33dd8", "math_verify":"0.9.0", "sympy":"1.14.0", "math_degraded_policy":"rational_only", "arc_text_fallback":false},
+    "verification": "Ordered IDs, question, reference, and canonical manifest content SHA matched on all four frozen subsets; original ungraded samples stayed ungraded",
+    "per_task": {
+      "gsm8k": {"scheduled":1319, "graded":1319, "original_correct":1199, "rescored_correct":1199, "correctness_flips":0, "cap_hits":32},
+      "math500": {"scheduled":500, "graded":497, "original_correct":278, "rescored_correct":278, "correctness_flips":0, "grading_errors":3, "cap_hits":204},
+      "svamp": {"scheduled":300, "graded":300, "original_correct":281, "rescored_correct":281, "correctness_flips":0, "cap_hits":14},
+      "arc_challenge": {"scheduled":1172, "graded":1172, "original_correct":1063, "rescored_correct":1063, "correctness_flips":0, "cap_hits":0}
+    }
+  },
+  "standard_math_dev_regrade": {
+    "archive": "outputs/e1-q4-standard/result.math-rescore-spacing-v1.json",
+    "archive_sha256": "3d1a5e7a75e3fa84ff4ad8f5447f9a31a13a3e19f550e692ccfd5b568535e5b1",
+    "archived_source_checker_summary_reproduced": true,
+    "graded":128, "original_correct":71, "rescored_correct":73, "correctness_flips":2
+  },
+  "lora_historical": {
+    "dataset": "openai/gsm8k official test",
+    "base": {
+      "correct":310,"total":1319,"accuracy":0.2350265352539803,"thinking":false,"max_new_tokens":256,"cap_hits":1058,
+      "historical_protocol_sha256":"b0a4141347c96e418620a35a0e5592fb009367c48e89f826e39a344bf7c28952",
+      "source_archive_label":"historical 0.8B repository: outputs/gsm8k_full_v1/base/summary.json",
+      "archive_sha256":"f843a43cd20176d182375626ba765ae20ef3105f1a1c62faec1cc0c3af21741c"
+    },
+    "continuation": {
+      "run": "CONT512-R16-1", "stage_id":"af319b8e7e524242be9ee4df810a1af1", "correct":547, "total":1319, "rank":16, "alpha":16, "learning_rate":0.0002,
+      "parent_training_rows":256, "parent_updates":96, "additional_training_rows":512, "additional_updates":128, "optimizer_state_resumed":false,
+      "source_archive_label":"historical 0.8B repository: outputs/peft_experiments/vanilla-historical-r16-g0-s3407-6ee9317a9c60/full_verification/summary.json",
+      "archive_sha256":"d115ce0d1768b1110c199ee4f3bfc2135a22ab5cee7e44388196a9ef83ca59af"
+    },
+    "target_subset": {
+      "source":"results/peft_research_summary.json", "source_sha256":"9276f18efdbc77cda9e968806b74283e5c06edc1964ed29321b7f6c84c00462b",
+      "historical_protocol_sha256":"b0a4141347c96e418620a35a0e5592fb009367c48e89f826e39a344bf7c28952",
+      "historical_manifest_sha256":"d4ec6a6ccc98a204477bf02910894ef5515d518f25d955e35d44ced6ccdccf69",
+      "A":{"correct":525,"total":1319,"adapter_parameters":6389760,"target_modules":96},
+      "E":{"correct":516,"total":1319,"adapter_parameters":2408448,"target_modules":42,"targets":"24 attention projections + 18 FFN projections in full-attention blocks"},
+      "E_minus_A_pp":-0.6823351023502654,
+      "paired_bootstrap_95_ci_pp":[-3.0326004548900682,1.6679302501895377],
+      "E_parameter_reduction_pct":62.30769230769231,
+      "noninferiority_or_equivalence_established":false
+    }
+  },
+  "publication_scope": "Aggregate measurements and provenance only. Paths labeled archive are local identifiers, not distribution links. Third-party model and dataset licenses remain separate."
+}

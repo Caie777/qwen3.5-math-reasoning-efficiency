@@ -1,0 +1,14 @@
+{
+  "models": {
+    "qwen35-4b": {
+      "model_path": "${QWEN35_4B_GGUF}",
+      "threads": 4,
+      "context_length": 4096
+    },
+    "qwen35-4b-bf16": {
+      "model_path": "${QWEN35_4B_BF16_GGUF}",
+      "threads": 4,
+      "context_length": 4096
+    }
+  }
+}

@@ -158,3 +158,46 @@ W_H = diag(m / row_norm(W0+sBA)) (W0+sBA)     # 当前bias-free Linear/普通sca
 ```
 
 以后每轮只追加相关HYP的证据和状态，不必重新讲完整项目；如推翻原推断，保留原段并新增更正日期和证据链接。
+
+<!-- BEGIN ATTENTION_FFN_20261116_V1 -->
+## 2026-11-16 I/J：E的attention与FFN拆分（增量记录）
+
+RUN family：`ATTENTION-FFN-20261116`；I=pure full-attention24投影（1,081,344参数），J=E中18个FFN投影（1,327,104参数）。二者目标互斥并组成E42，但独立从base训练的adapter不能相加重构E。
+预算：train512/历史TRAIN-dev256，r16/alpha16、LR1e-4、dropout.05、seed3407、max_seq_len384、CPUfloat32、1epoch128更新；11-17 12:00后不启动新任务。此段只更新真实状态，不构成额外训练/评测授权。
+
+|Model|训练/评测状态|完整dev正确/256|参数（验证后）|训练loop秒|训练stage wall秒|训练loop采样RSS峰bytes|
+|---|---|---:|---:|---:|---:|---:|
+|A|completed|105/256|6389760|4006.752|—|—|
+|E|completed|104/256|2408448|3635.843|3819.412|6740439040|
+|I|completed|113/256|1081344|3057.233|3335.941|6691753984|
+|J|completed|98/256|1327104|2690.472|2936.356|6544273408|
+
+完整同scope配对（候选−左侧；seed3407、20,000次paired multinomial percentile95%CI；未校正多比较）：
+- E-I：独对17/26，双对/双错87/126；差+3.516pp，CI[-1.562,+8.594]pp。
+- E-J：独对20/14，双对/双错84/138；差-2.344pp，CI[-6.641,+1.953]pp。
+- I-J：独对32/17，双对/双错81/126；差-5.859pp，CI[-11.328,-0.781]pp。
+- A-E：独对24/23，双对/双错81/128；差-0.391pp，CI[-5.859,+4.688]pp。
+- A-I：独对21/29，双对/双错84/122；差+3.125pp，CI[-2.344,+8.594]pp。
+- A-J：独对30/23，双对/双错75/128；差-2.734pp，CI[-8.203,+2.734]pp。
+
+- E-I: candidate point difference +3.516pp, paired95%CI[-1.562,+8.594]pp. This quantifies proximity without a post-hoc equivalence margin.
+- A-I: candidate point difference +3.125pp, paired95%CI[-2.344,+8.594]pp. This quantifies proximity without a post-hoc equivalence margin.
+- E-J: candidate point difference -2.344pp, paired95%CI[-6.641,+1.953]pp. This quantifies proximity without a post-hoc equivalence margin.
+- A-J: candidate point difference -2.734pp, paired95%CI[-8.203,+2.734]pp. This quantifies proximity without a post-hoc equivalence margin.
+- I相对E记录的optimizer-loop耗时差-15.91%；这是不同时间运行的实测描述，不是受控CPU重复测速或参数量等比例计算收益。
+- I训练loop采样RSS峰6691753984 bytes，E为6740439040 bytes；与完整stage/dev峰值分开解读。
+- J相对E记录的optimizer-loop耗时差-26.00%；这是不同时间运行的实测描述，不是受控CPU重复测速或参数量等比例计算收益。
+- J训练loop采样RSS峰6544273408 bytes，E为6740439040 bytes；与完整stage/dev峰值分开解读。
+- I/J各自训练结果不能相加重构E；较低参数或相近单seed点估计不证明对应模块不重要。
+- 若联合E点估计高于单独I/J，联合适配、容量或优化交互是可检验的竞争假设，而不是由此分解出的因果贡献；若某单组点估计接近E，也不能据此称另一组无用。
+- 本轮每配置只有一个训练seed；完整性验证支持可复核，不等于跨seed稳定。可形成下一轮预定义研究问题，尚不足确认泛化或普适模块重要性。
+- 新dev审计/结果状态：rejected；Historical-use audit rejected/unverifiable history: record-bounded unused candidates are not certified pristine holdout. Legacy dev only; no new-dev accuracy/manifest/claims are produced.
+- 旧A105/256、E104/256仅在各自完整原输出通过身份/有序ID/问题GTprompt及原checker后复用；新scope不得混入旧dev表。
+- 单seed、重复dev、参数/计算成本不等；CI含0不是等效/非劣。不得从结果宣称原创算法或普适模块重要性。
+- 来源：本地未发布档案 `outputs/peft_experiments/attention_ffn_20261116_v1/plan.json`、本地未发布档案 `outputs/peft_experiments/attention_ffn_20261116_v1/models.json`、本地未发布档案 `outputs/peft_experiments/attention_ffn_20261116_v1/results.json`、本地未发布档案 `outputs/peft_experiments/attention_ffn_20261116_v1/SUMMARY.md`、本地未发布档案 `outputs/peft_experiments/attention_ffn_20261116_v1/dev_audit.json`；原始bundle路径与SHA见结果JSON。
+- RUN `ATTENTION_FFN_20261116_V1-A`；model_id `981f56f45d074dbf9d60b6213cd40c21-epoch-1`；checkpoint SHA256 `86e1943b4e5202b173513f1560aa4fb024bea79bc69491fffae405b91a831d82`。
+- RUN `ATTENTION_FFN_20261116_V1-E`；model_id `5370b8b96df24994af5a87d819cd95b3`；checkpoint SHA256 `bcf707be1fc915fee22f9c7ba615744a922f855a42c4b5495616a85f56720c0b`。
+- RUN `ATTENTION_FFN_20261116_V1-I`；model_id `447b2d9cfa374fda998e267a268a7827`；checkpoint SHA256 `61e4fe9e81e1bfe053db8d559441c2c302c0acfb0cbdad2e21cfaac7b0cf2557`。
+- RUN `ATTENTION_FFN_20261116_V1-J`；model_id `143453a0a58f4110b50b9a443cf950ed`；checkpoint SHA256 `097231123547f305dea578b4923bd47c8fd2492e530e1c9b8d8861ce0b164b60`。
+- 假设状态：在完整I/J结果和审计到位前为开放；完成后仅追加局部支持/反证，不回写旧HYP判断。
+<!-- END ATTENTION_FFN_20261116_V1 -->

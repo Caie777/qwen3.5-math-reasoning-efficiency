@@ -15,6 +15,15 @@
       "context_length": 2048,
       "revision": "4168f45a16a1290d65a4ec0fa312ae917a4c15d6"
     },
+    "qwen35-4b-bf16": {
+      "backend": "llama_cpp",
+      "quantization": "MOSTLY_BF16 GGUF locally converted from the official Qwen/Qwen3.5-4B safetensors",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "served_model": "qwen35-4b-bf16",
+      "context_length": 4096,
+      "threads": 4,
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+    },
     "qwen35-9b": {
       "backend": "llama_cpp",
       "quantization": "GGUF Q4_K_M / Q3_K_M / Q2_K available on disk (bartowski/Qwen_Qwen3.5-9B-GGUF); route disabled",

@@ -107,7 +107,7 @@ python -m efficient_llm.cli benchmark --model qwen35-4b --local-config configs/l
 
 ### 3.4 V1.1 的 24 题 Smoke（不是正式分数）
 
-确认 [冻结数据与资产](<ASSETS.md>) 均在本机；数据如不在默认路径 `/home/caie/datasets`，设置 `QWEN35_DATASETS`。使用独立的 `.venv-cpu`：
+确认 [冻结数据与资产](<ASSETS.md>) 均在本机；显式设置 `QWEN35_DATASETS` 指向存放数据集的本地目录。使用独立的 `.venv-cpu`：
 
 ```bash
 env -u PYTHONPATH -u PYTHONHOME OPENBLAS_NUM_THREADS=1 \
@@ -117,6 +117,23 @@ env -u PYTHONPATH -u PYTHONHOME OPENBLAS_NUM_THREADS=1 \
 ```
 
 这不是 `--fixtures`：四个任务分别读取冻结 dev 清单前 6 行。V1.1 向 llama-server 发送 `max_tokens=512`、`temperature=0`、`top_p=1`、`top_k=0`、`seed=3407` 和 `enable_thinking=false`。运行中断时，保留同一个 `--resume` 目录；输出文件已经存在则指定新路径。Journal 会检查模型/后端、协议与数据身份；不要将同一 journal 给多个并发进程使用。最后的 JSON 含 `per_task.<任务>.samples`、实际 token 计数、停止原因、判题和服务 timings；四任务应分开解读。
+
+### 3.5 BF16 与 Q4_K_M：MATH dev 配对诊断
+
+结果、量化资产来源和评分口径见[部署研究报告](<../research/stage_inference.md>)。先设置 `QWEN35_4B_GGUF`、`QWEN35_4B_BF16_GGUF` 和 `QWEN35_DATASETS`。二选一启动后端，每个服务须使用 llama.cpp `b12257-17701e48d`、单槽、4 线程、4096 上下文；确认服务的路径、模板及别名与本地文件匹配。BF16 must be a GGUF, not an HF snapshot.
+
+```bash
+# 仅打印启动命令；手动运行打印出的命令后才能调用 benchmark-run。
+.venv-cpu/bin/python -m efficient_llm.cli server-command \
+  --model qwen35-4b --local-config configs/math-pair.json
+
+# 示例：对当前运行的 Q4 服务执行 Off 臂（24 个 dev 样本，1024 tokens）。
+.venv-cpu/bin/python -m efficient_llm.cli benchmark-run \
+  --model qwen35-4b --local-config configs/math-pair.json --tier smoke --math-pair off \
+  --resume outputs/lab/math-off-q4-journal --output outputs/lab/math-off-q4.json
+```
+
+BF16 使用 `qwen35-4b-bf16`，另选 journal 与输出路径。`--math-pair on` 使用冻结 dev 前 6 题、1536 tokens，不能与 Off 合并；`--probe-only` 只执行模板 Thinking 门禁。每臂应使用独立 journal。四项全量的不同协议使用 `--tier full`，不传 `--math-pair`；历史 Q4 1024-token 比较须显式指定 `--max-new-tokens 1024`。这些是手动运行示例，文档检查不执行推理。
 
 ## 4. 0.8B 与既有 vLLM 的衔接
 
@@ -129,7 +146,7 @@ python -m efficient_llm.cli generate --model qwen35-0.8b --local-config configs/
   --max-new-tokens 32 --output outputs/lab/08b-generate.json
 ```
 
-需要 adapter 时，在本地 0.8B override 中显式增加 `adapter_path`。此路线复用 [common](<../common.py>) 的 CPU FP32 加载与生成；模型加载发生在构造后端时，不计入共享评测的逐请求延迟，后端元数据另记加载耗时。原有训练、合并、tracking 和详细实验预算仍使用原入口，不会因统一 CLI 自动运行。
+需要 adapter 时，在本地 0.8B override 中显式增加 `adapter_path`。此路线复用 [核心运行时](<../efficient_llm/core/common.py>) 的 CPU FP32 加载与生成；模型加载发生在构造后端时，不计入共享评测的逐请求延迟，后端元数据另记加载耗时。原有训练、合并、tracking 和详细实验预算仍使用原入口，不会因统一 CLI 自动运行。
 
 统一适配层也支持 `vllm` HTTP：操作者在本地 override 设置 `backend: "vllm"`、本地模型目录、`base_url`、`served_model`，并在独立环境手动启动既有 vLLM 服务。`server-command` 不支持 vLLM；不要把 llama-server 参数用于 vLLM，也不要认为客户端设置了线程和上下文就改变了已运行的服务。运行时 LoRA 不在此 HTTP 客户端的实现范围内。
 
@@ -147,7 +164,7 @@ python -m efficient_llm.cli generate --model qwen35-0.8b --local-config configs/
 
 ### 5.2 性能口径
 
-[共享评测实现](<../efficient_llm/evaluation.py>) 是串行、非流式、单客户端调用，不是并发压测或持续批处理实验：
+[共享评测实现](<../efficient_llm/evaluation/report.py>) 是串行、非流式、单客户端调用，不是并发压测或持续批处理实验：
 
 - 外层 `time.perf_counter` 记录每次 `backend.generate` 墙钟时间，包含客户端/适配层开销；HTTP 包含传输、排队、prefill、decode，不是纯 decode 时间。模型加载和答案评分不计入逐次延迟，后端自己的计时另保留。
 - `benchmark` 默认 warmup 1 次、测量 3 次；`warmup_runs` 与 `measurements` 分开，warmup 不进入汇总。CLI 将 warmup 限制在 0–10、repeats 限制在 1–100。三次测量仅是小型检查，不足以稳定估计尾延迟。

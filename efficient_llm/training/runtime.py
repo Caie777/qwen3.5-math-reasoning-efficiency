@@ -187,14 +187,15 @@ def _validate_training_rows(train_rows, spec):
     return actual
 
 
-def train_adapter(model, tokenizer, train_rows, spec, root):
+def train_adapter(model, tokenizer, train_rows, spec, root, *, prepared=None, extra_callbacks=()):
     from transformers import DataCollatorForSeq2Seq, TrainerCallback
     from trl import SFTTrainer
     from efficient_llm.training.peft.formal_runtime import make_guarded_trainer  # noqa: E402
     root = Path(root)
     actual_training_identity = _validate_training_rows(train_rows, spec)
     config = sft_config(spec, root / 'adapter')
-    dataset, lengths = format_training_rows(tokenizer, train_rows, spec['max_seq_len'])
+    dataset, lengths = (prepared if prepared is not None else
+                        format_training_rows(tokenizer, train_rows, spec['max_seq_len']))
     write_json(root / 'training_tokens.json', lengths)
     write_json(root / 'effective_sft_config.json', config.to_dict())
     model.config.use_cache = False
@@ -208,7 +209,7 @@ def train_adapter(model, tokenizer, train_rows, spec, root):
             train_dataset=dataset, processing_class=tokenizer,
             data_collator=DataCollatorForSeq2Seq(tokenizer, padding=True,
                                                label_pad_token_id=-100, return_tensors='pt'),
-            callbacks=[curve])
+            callbacks=[curve, *extra_callbacks])
         budget = _training_budget(trainer, spec)
         budget['actual_training_identity'] = actual_training_identity
         write_json(root / 'training_budget.json', budget)

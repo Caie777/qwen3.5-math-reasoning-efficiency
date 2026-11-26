@@ -147,7 +147,9 @@ class ReadmeContractTest(unittest.TestCase):
 
     def test_readmes_cite_files_that_exist(self):
         """Every relative markdown link must resolve: no dead evidence pointers."""
-        pattern = re.compile(r"\]\(([^)#]+?)(?:#[^)]*)?\)")
+        # Markdown allows wrapping a destination in angle brackets
+        # (`](<path with spaces.md>)`); strip them before resolving.
+        pattern = re.compile(r"\]\(<?([^)#>]+?)>?(?:#[^)]*)?\)")
         for readme in sorted(EXPERIMENTS.glob("*/README.md")):
             for target in pattern.findall(readme.read_text(encoding="utf-8")):
                 if target.startswith(("http://", "https://", "mailto:")):

@@ -578,6 +578,21 @@ class MathVerdict:
                 "math_verify_available": self.math_verify_available}
 
 
+# Keep normalization narrow: joining arbitrary whitespace can merge numbers
+# or identifiers, or change the content of a LaTeX text command.
+_SIMPLE_RADICAL_PRODUCT = re.compile(r"([+-]?[0-9]*[a-zA-Z])\s*(\\sqrt\{[0-9]+[a-zA-Z]\})")
+_SIMPLE_LIST = re.compile(r"[+-]?(?:[0-9]+|[a-zA-Z])(?:\s*,\s*[+-]?(?:[0-9]+|[a-zA-Z]))+")
+
+
+def _safe_spacing_form(text: str) -> Optional[str]:
+    radical = _SIMPLE_RADICAL_PRODUCT.fullmatch(text)
+    if radical:
+        return "".join(radical.groups())
+    if _SIMPLE_LIST.fullmatch(text):
+        return ",".join(item.strip() for item in text.split(","))
+    return None
+
+
 def math_equal(reference: str, prediction: Optional[str], *,
                degraded_policy: str = "rational_only") -> MathVerdict:
     r"""Mathematical equivalence for MATH answers, using a layered checker.
@@ -617,6 +632,11 @@ def math_equal(reference: str, prediction: Optional[str], *,
     if base["prediction_form"] and base["reference_form"] == base["prediction_form"]:
         return MathVerdict(True, METHOD_EXACT_STRING, FIDELITY_EXACT,
                            detail="answers are identical after LaTeX wrapper stripping", **base)
+
+    reference_spacing = _safe_spacing_form(base["reference_form"])
+    if reference_spacing is not None and reference_spacing == _safe_spacing_form(base["prediction_form"]):
+        return MathVerdict(True, METHOD_EXACT_STRING, FIDELITY_EXACT,
+                           detail="identical after narrow mathematical spacing normalization", **base)
 
     # Layer 2: math_verify, guarded against silent tail truncation.
     if have_math_verify:

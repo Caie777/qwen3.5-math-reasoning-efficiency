@@ -52,6 +52,28 @@ class MathEquivalenceTests(unittest.TestCase):
                 self.assertTrue(verdict.correct)
                 self.assertEqual(verdict.fidelity, answers.FIDELITY_EXACT)
 
+    def test_spacing_false_negatives_from_math_dev(self):
+        for sample_id, reference, prediction in (
+            (306, r"10x \sqrt{21x}", r"10x\sqrt{21x}"),
+            (4577, "1,i,-i", "1, i, -i"),
+        ):
+            with self.subTest(sample_id=sample_id):
+                verdict = answers.check_math(reference, rf"\boxed{{{prediction}}}")
+                self.assertTrue(verdict["correct"])
+                self.assertEqual(verdict["method"], answers.METHOD_EXACT_STRING)
+                self.assertIn("spacing normalization", verdict["detail"])
+
+    def test_narrow_spacing_does_not_create_false_positives(self):
+        for reference, prediction in (
+            (r"10x \sqrt{21x}", r"10x\sqrt{22x}"),
+            (r"10x \sqrt{21x}", r"10x\sqrt{21x}+1"),
+            ("1,i,-i", "1, i, i"),
+            ("1,i,-i", "1, i"),
+            ("1,12,-i", "1, 1 2, -i"),
+        ):
+            with self.subTest(reference=reference, prediction=prediction):
+                self.assertFalse(answers.math_equal(reference, prediction).correct)
+
     def test_exact_rational_equivalence_without_sympy(self):
         for reference, prediction in ((r"\frac{1}{2}", r"0.5"), (r"2^{3}", "8"), (r"\frac12", r"\frac{2}{4}"),
                                       (r"1+2*3", "7"), (r"(1+2)*3", "9")):

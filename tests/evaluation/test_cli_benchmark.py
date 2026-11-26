@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
+
+from efficient_llm.backends import GenerationResult
 
 from tests.evaluation.support import ROOT
 
@@ -153,6 +156,136 @@ class RunCommandTests(unittest.TestCase):
                                       "--output", root / "run.json"])
             self.assertEqual(code, 2)
             self.assertIn("four benchmarks", stderr)
+
+    def test_math_smoke_uses_ordered_prefix_and_isolates_budget_on_resume(self):
+        rows = [{"sample_id": f"id-{i}", "question": f"Question {i}", "answer": r"\boxed{5}"}
+                for i in [9, 3, 8, 1, 7, 2, 6]]
+        frozen = Mock()
+        frozen.__len__ = lambda _: len(rows)
+        frozen.first.side_effect = lambda n: Mock(normalized_rows=lambda: rows[:n])
+        backend = Mock()
+        backend.inspect_server.return_value = {"context_length": 4096}
+        backend.metadata.return_value = {}
+        backend.generate.return_value = GenerationResult(r"\boxed{5}", 40, 10, 0.25, "stop")
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("efficient_llm.data.frozen.load_frozen", return_value=frozen) as load, \
+                patch("efficient_llm.backends.create_backend", return_value=backend):
+            root = Path(directory)
+            (root / "fixture.gguf").write_bytes(b"mock")
+            local = root / "local.json"
+            local.write_text(json.dumps({"models": {"qwen35-4b": {"model_path": "fixture.gguf"}}}))
+            args = ["benchmark-run", "--local-config", local, "--tier", "smoke", "--tasks", "math"]
+            expected_ids = [row["sample_id"] for row in rows[:6]]
+            records = []
+            for budget in (512, 1024, 2048):
+                backend.generate.reset_mock()
+                output = root / f"{budget}.json"
+                resume = root / f"journal-{budget}"
+                code, _, err = invoke([*args, "--max-new-tokens", budget, "--resume", resume, "--output", output])
+                self.assertEqual(code, 0, err)
+                self.assertEqual(backend.generate.call_count, 6)
+                self.assertTrue(all(call.kwargs["max_new_tokens"] == budget for call in backend.generate.call_args_list))
+                self.assertEqual(backend.configure_generation.call_args.args[0].thinking_mode, "disabled")
+                record = json.loads(output.read_text())
+                records.append(record)
+                self.assertEqual(list(record["per_task"]), ["math"])
+                self.assertEqual(record["protocol"]["diagnostic"], "math_smoke_subset")
+                self.assertEqual(record["data"]["math"]["sample_ids"], expected_ids)
+                self.assertEqual(record["per_task"]["math"]["correct"], 6)
+                self.assertEqual(record["per_task"]["math"]["samples"][0]["generated_tokens"], 10)
+            self.assertEqual(len({r["resume_identity_sha256"] for r in records}), 3)
+            self.assertTrue(all(call.args == ("math", "dev") for call in load.call_args_list))
+            backend.generate.reset_mock()
+            code, _, err = invoke([*args, "--resume", root / "journal-512", "--output", root / "replay.json"])
+            self.assertEqual(code, 0, err)
+            self.assertIn("resume: 6 completed", err)
+            code, _, err = invoke([*args, "--max-new-tokens", 2048, "--resume", root / "journal-512",
+                                   "--output", root / "mismatch.json"])
+            self.assertEqual(code, 2)
+            self.assertIn("different run", err)
+            backend.generate.assert_not_called()
+            code, _, err = invoke([*args, "--tier", "standard", "--output", root / "standard.json"])
+            self.assertEqual(code, 2)
+            self.assertIn("four benchmarks", err)
+
+    def test_math_pair_probe_gate_fixed_modes_and_resume_identity(self):
+        rows = [{"sample_id": str(i), "question": f"Question {i}", "answer": r"\boxed{5}"}
+                for i in range(25)]
+        frozen = Mock()
+        frozen.__len__ = lambda _: len(rows)
+        frozen.first.side_effect = lambda n: Mock(normalized_rows=lambda: rows[:n])
+        backend = Mock()
+        backend.metadata.return_value = {}
+        backend.inspect_server.return_value = {
+            "context_length": 4096, "total_slots": 1, "server_version": "b12257-17701e48d",
+            "reported_model_path_matches_config": True, "chat_template_sha256": "sha",
+        }
+
+        def generate(prompt, max_new_tokens):
+            settings = backend.configure_generation.call_args.args[0]
+            thinking = settings.thinking_mode == "enabled"
+            return GenerationResult(
+                "" if thinking else r"\boxed{5}", 42, 4, 0.25, "stop",
+                {"usage": {"prompt_tokens": 42, "completion_tokens": 4},
+                 "raw_content": None if thinking else r"\boxed{5}",
+                 "reasoning_content": "reasoning" if thinking else None,
+                 "server_timings": {"predicted_n": 4, "predicted_ms": 200}},
+            )
+
+        backend.generate.side_effect = generate
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("efficient_llm.data.frozen.load_frozen", return_value=frozen), \
+                patch("efficient_llm.backends.create_backend", return_value=backend) as create, \
+                patch("efficient_llm.quantization.gguf.inspect_gguf",
+                      return_value=Mock(ok=True, architecture="qwen35", file_type_id=15,
+                                        chat_template_sha256="sha")):
+            root = Path(directory)
+            (root / "fixture.gguf").write_bytes(b"mock")
+            local = root / "local.json"
+            local.write_text(json.dumps({"models": {"qwen35-4b": {
+                "model_path": "fixture.gguf", "context_length": 4096}}}))
+            base = ["benchmark-run", "--local-config", local, "--math-pair"]
+            code, _, err = invoke([*base, "off", "--probe-only", "--output", root / "probe.json"])
+            self.assertEqual(code, 0, err)
+            self.assertEqual(create.call_args.kwargs["timeout_seconds"], 1800)
+            self.assertEqual([c.kwargs["max_new_tokens"] for c in backend.generate.call_args_list], [64, 64])
+            self.assertIsNone(json.loads((root / "probe.json").read_text())["thinking_probe"]["on"]["content"])
+            for mode, count, budget in (("off", 24, 1024), ("on", 6, 1536)):
+                backend.generate.reset_mock()
+                output = root / f"{mode}.json"
+                code, _, err = invoke([*base, mode, "--resume", root / mode, "--output", output])
+                self.assertEqual(code, 0, err)
+                self.assertEqual([c.kwargs["max_new_tokens"] for c in backend.generate.call_args_list],
+                                 [64, 64] + [budget] * count)
+                result = json.loads(output.read_text())
+                self.assertEqual(result["data"]["math"]["sample_ids"], [str(i) for i in range(count)])
+                self.assertTrue(result["data"]["math"]["manifest_sha256"])
+                self.assertEqual(result["performance"]["server_decode_tokens_per_second"], 20)
+                self.assertEqual(result["per_task"]["math"]["correct"], count if mode == "off" else 0)
+            backend.generate.reset_mock()
+            code, _, err = invoke([*base, "off", "--http-timeout-seconds", 2400,
+                                   "--resume", root / "off", "--output", root / "replay.json"])
+            self.assertEqual(code, 0, err)
+            self.assertEqual(create.call_args.kwargs["timeout_seconds"], 2400)
+            self.assertEqual([c.kwargs["max_new_tokens"] for c in backend.generate.call_args_list], [64, 64])
+            create.reset_mock()
+            code, _, err = invoke(["benchmark-run", "--local-config", local, "--http-timeout-seconds", 1800,
+                                   "--output", root / "invalid-timeout.json"])
+            self.assertEqual(code, 2)
+            self.assertIn("requires --math-pair", err)
+            create.assert_not_called()
+            backend.generate.reset_mock()
+            code, _, err = invoke([*base, "on", "--resume", root / "off", "--output", root / "mismatch.json"])
+            self.assertEqual(code, 2)
+            self.assertIn("different run", err)
+            backend.generate.assert_not_called()
+            backend.generate.side_effect = None
+            backend.generate.return_value = generate("test", 64)
+            code, _, err = invoke([*base, "on", "--output", root / "no-thinking.json"])
+            self.assertEqual(code, 2)
+            self.assertIn("Thinking probe", err)
+            self.assertFalse((root / "no-thinking.json").exists())
+            self.assertTrue(all(c.kwargs["max_new_tokens"] == 64 for c in backend.generate.call_args_list))
 
 
 class ExistingCommandTests(unittest.TestCase):

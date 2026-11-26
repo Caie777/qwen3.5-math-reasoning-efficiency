@@ -77,6 +77,16 @@ class HTTPBackendTests(unittest.TestCase):
         self.assertFalse(payload["chat_template_kwargs"]["enable_thinking"])
         self.assertEqual(opener.open.call_args.kwargs["timeout"], 600)
 
+    def test_factory_timeout_override_reaches_http_opener(self):
+        with patch("efficient_llm.backends.urllib.request.build_opener") as build:
+            backend = create_backend(config(backend="llama_cpp"), timeout_seconds=1800)
+        opener = build.return_value
+        opener.open.side_effect = TimeoutError("simulated timeout")
+        with self.assertRaisesRegex(BackendError, "timed out after 1800s"):
+            backend.generate("question", 9)
+        self.assertEqual(opener.open.call_args.kwargs["timeout"], 1800)
+        self.assertEqual(backend.metadata()["timeout_seconds"], 1800)
+
     def test_absent_usage_does_not_invent_counts(self):
         backend, opener = self.backend()
         for usage in ({}, None):

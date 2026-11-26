@@ -264,6 +264,7 @@ class OpenAIHTTPBackend:
             backend_metrics={
                 "http_status": status, "usage": usage,
                 "server_timings": data.get("timings"),
+                "raw_content": message.get("content"),
                 "reasoning_content": reasoning if isinstance(reasoning, str) else None,
                 "response_model": data.get("model"), "response_id": data.get("id"),
                 "tokens_per_second": counts[1] / elapsed if counts[1] is not None and elapsed > 0 else None,
@@ -290,12 +291,12 @@ class OpenAIHTTPBackend:
         }
 
 
-def create_backend(config):
+def create_backend(config, *, timeout_seconds=600):
     """Construct the configured engine without eager imports of ML packages."""
     if not getattr(config, "enabled", True):
         raise ValueError("Cannot create a disabled backend configuration")
     if config.backend == "transformers":
         return TransformersBackend(config)
     if config.backend in ("vllm", "llama_cpp"):
-        return OpenAIHTTPBackend(config)
+        return OpenAIHTTPBackend(config, timeout_seconds=timeout_seconds)
     raise ValueError(f"Unsupported backend: {config.backend!r}")

@@ -161,7 +161,10 @@ def _call(backend, prompt, max_new_tokens, clock):
 
 
 def _performance(records: Sequence[Mapping]) -> dict:
-    measured = [record for record in records if record.get("error_type") is None]
+    # Reasoning-only completions still consumed real tokens and time, even
+    # though they had no final answer for the grader.
+    measured = [record for record in records if record.get("error_type") is None or (
+        record.get("error_type") == ERROR_EMPTY and (record.get("generated_tokens") or 0) > 0)]
     if not measured:
         return {"count": 0, "wall_seconds": None, "latency_seconds": None,
                 "total_prompt_tokens": None, "total_generated_tokens": None,
@@ -173,6 +176,12 @@ def _performance(records: Sequence[Mapping]) -> dict:
     total_generated = None if any(value is None for value in generated) else sum(generated)
     prompt = [record["prompt_tokens"] for record in measured]
     ordered = sorted(latencies)
+    native = [(record.get("backend_metrics") or {}).get("server_timings") for record in measured]
+    decode_rate = None
+    if all(isinstance(t, dict) and type(t.get("predicted_n")) is int and t["predicted_n"] > 0
+           and type(t.get("predicted_ms")) in (int, float) and math.isfinite(t["predicted_ms"])
+           and t["predicted_ms"] > 0 for t in native):
+        decode_rate = 1000 * sum(t["predicted_n"] for t in native) / sum(t["predicted_ms"] for t in native)
     return {
         "count": len(measured),
         "wall_seconds": wall,
@@ -187,6 +196,7 @@ def _performance(records: Sequence[Mapping]) -> dict:
         "total_generated_tokens": total_generated,
         "generated_tokens_per_second": (total_generated / wall
                                         if total_generated is not None and wall > 0 else None),
+        "server_decode_tokens_per_second": decode_rate,
         "ttft_seconds": None,
         "tpot_seconds": None,
         "rss_bytes": None,
