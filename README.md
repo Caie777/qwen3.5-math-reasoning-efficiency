@@ -23,7 +23,15 @@ V1 实跑 1024 tokens 时两组均 **0/32**；V2 Thinking Off 守门为 **3/16 �
 
 [研究与原始证据索引](<research/weight_editing.md>) · [离线权重重建与评测](<docs/weight_editing_reproduction.md>) · [Thinking 诊断工具](<docs/thinking_research.md>)
 
-## 3. 低比特量化与推理部署 · Quantization & Inference
+## 3. 文本后训练 · Thinking SFT / GRPO
+
+同一个 Qwen3.5-0.8B CLC-sel 基座、同一冻结 Thinking dev（128 题）：严格正确完成 **41 → 47 → 58 题**（CLC-sel → SFT → GRPO）。SFT 提升自主闭合，但增加错误 EOS；GRPO 相比 SFT 错误 EOS 减少，闭合率也回落。仅为内部开发集上的单次研究链，不是独立测试结论。
+
+[固定协议、评测与研究台账](<research/text_post_training.md>) · [复现边界](<docs/text_post_training_reproduction.md>)
+
+图像、视频与多模态后训练研究单独维护于 [Small VLM Reasoning & Post-Training](https://github.com/Caie777/small-vlm-reasoning-post-training)，不属于本仓库的依赖。
+
+## 4. 低比特量化与推理部署 · Quantization & Inference
 
 统一 Transformers、vLLM CPU 与 llama.cpp HTTP 的推理及评测入口。Qwen3.5-4B 本地 BF16 GGUF 与社区 Q4_K_M 在 **24 题 MATH dev 配对诊断**中各正确完成 **19 题**（BF16 有 **2 次超时**）；实测服务端 decode 吞吐 **2.93 → 9.70 tokens/s（3.31×）**，峰值 RSS **下降 48.5%**。这是部署对照，不是同源量化误差实验：社区文件的上游权重与本地 BF16 完全同源尚未核实，未实现自主 PTQ 算法。
 

@@ -1,6 +1,6 @@
 # 资源受限条件下的推理研究记录
 
-当前阶段：[Thinking 与权重编辑](<weight_editing.md>) · [4B 部署与 LoRA 汇总](<stage_inference.md>) · [项目首页](<../README.md>)。
+当前阶段：[文本 SFT 与 GRPO](<text_post_training.md>) · [Thinking 与权重编辑](<weight_editing.md>) · [4B 部署与 LoRA 汇总](<stage_inference.md>) · [项目首页](<../README.md>)。
 
 以下保留 2026-11-16（北京时间）的 PEFT 专题索引。状态：**科研工作记录，不是已完成的创新性论文**。
 

@@ -9,7 +9,7 @@
 - 不包含：原始base/adapter/merged权重、校准因子/残差、历史raw预测、历史完整summary/state/数据库、HF缓存与环境。这些仍为本地档案，文档用不可点击的项目相对路径和ID/hash引用。
 - 因为没有发布历史权重/raw，clean clone不能独立重新评分既有525/516/512或重算其逐题配对。它可以检查公开四格并按相同协议生成**新运行**；跨依赖/CPU/RNG历史不保证新checkpoint字节或分数完全相同。不可把新结果冒充原历史结果。
 
-历史事实入口：[研究台账](research/experiment_log.md)、[聚合结果JSON](results/peft_research_summary.json)。
+历史事实入口：[研究台账](research/experiment_log.md)、[聚合结果JSON](results/peft_research_summary.json)。后续 Thinking SFT/GRPO 不是上述 PEFT 流程，见[文本后训练复现边界](docs/text_post_training_reproduction.md)。
 
 ## 2. 环境与数据准备（明确联网、手工选择）
 

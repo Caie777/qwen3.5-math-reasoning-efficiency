@@ -4,6 +4,10 @@
 >
 > 本文中的 `RUN-ID` 是稳定的人类检索键；原生 `stage_id`、`config_hash`、checkpoint 摘要另列，不能把目录名、相同分数或 MLflow run ID 当成模型身份。可点击的公开文档/精选统计链接按本文所在目录解析；**本地未发布档案**则保留可读标签和项目根相对路径inline code，不提供失效的公开下载链接。多数 `outputs` 证据未随仓库发布；不得因此把权重、cache、完整raw或整棵实验目录加入Git。
 
+## 2026-12-03 更新：Thinking 文本后训练
+
+`RUN-THINKING-SFT-V1` 与 `RUN-THINKING-GRPO-V1-FORMAL` 的冻结协议、训练统计及配对比较另见[文本后训练台账](text_post_training.md)。下列 11 月 PEFT 条目不与该 dev128 混用。
+
 ## 1. 先固定比较口径
 
 |Eval scope / family|分母与选择|训练预算及使用限制|
